@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070d14'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2310d998'/%3E%3C/svg%3E" />
+<link rel="preload" as="image" href="./demo/assets/seq_0001/phys_00.webp" fetchpriority="high" />
 <title>SubstationUV-3D · 双光弱放电诊断与 3D 数字孪生平台</title>
 <style>
   :root {
@@ -652,7 +653,7 @@
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
     transition: opacity 0.22s ease;
   }
-  .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+  .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
   .loader-bar-bg { width: 220px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
   .loader-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.15s ease; }
 
@@ -891,6 +892,7 @@
           <div class="playbar">
             <button class="play-toggle" id="playBtn">⏸ 暂停</button>
             <input type="range" id="frameSlider" min="0" max="11" value="0" />
+            <span class="mini-pill" id="cacheBadge" style="display:none;flex-shrink:0;">缓冲 1/12</span>
             <span class="frame-badge" id="frameBadge">F01 / 12</span>
           </div>
         </div>
@@ -1041,9 +1043,9 @@
       <button class="close-btn" id="videoGuideClose">✕ 关闭</button>
     </div>
     <div class="center-modal-body" style="padding:14px;background:#04080d;">
-      <video id="walkthroughVideo" controls preload="metadata" playsinline
-        poster="./media/walkthrough_poster.jpg"
-        src="./media/walkthrough.mp4"
+      <video id="walkthroughVideo" controls preload="none" playsinline
+        data-poster="./media/walkthrough_poster.webp"
+        data-src="./media/walkthrough.mp4"
         style="width:100%;aspect-ratio:16/9;max-height:74vh;border-radius:10px;background:#000;display:block;"></video>
     </div>
   </div>
@@ -1070,13 +1072,15 @@
 
 <script src="./demo/demo_data.js"></script>
 <script type="module">
-import { Substation3DViewer } from './viewer3d.js';
+// Substation3DViewer (~850 KB Three.js bundle) is dynamically imported ONLY when Tab 2 (#3d) is opened!
 
 // =========================================================================
 // 1. Router (#demo / #3d / #gallery)
 // =========================================================================
 let activeTab = 'demo';
 let viewer3d = null;
+let viewer3dPromise = null;
+let galleryMounted = false;
 let demoPlaying = true;
 
 function getTabFromHash() {
@@ -1093,8 +1097,9 @@ async function switchTab(tabName, pushHash = true) {
   if (tabName === '3d') {
     await ensureViewer3D();
     viewer3d.setActive(true);
-  } else if (viewer3d) {
-    viewer3d.setActive(false);
+  } else {
+    if (viewer3d) viewer3d.setActive(false);
+    if (tabName === 'gallery') ensureGallery();
   }
 }
 
@@ -1231,6 +1236,97 @@ function renderScenarioGroups() {
   document.getElementById('btnOpenSim2Real').onclick = openSim2RealModal;
 }
 
+// Smart In-Memory Frame Cache & Concurrency-Capped Background Preloader
+const imgCache = new Map(); // url -> { status: 'loading'|'ready'|'err', img }
+let prefetchGen = 0;
+let stageDomMode = null; // 'single' | 'split'
+
+function getFrameUrls(s, frameIdx, view) {
+  const f = s.frames[frameIdx];
+  if (!f) return [];
+  if (view === 'compare') return [resolveImg(f.base), resolveImg(f.phys)].filter(Boolean);
+  const k = f[view] ? view : 'phys';
+  return [resolveImg(f[k])].filter(Boolean);
+}
+
+function isFrameReady(s, frameIdx, view) {
+  const urls = getFrameUrls(s, frameIdx, view);
+  return urls.length > 0 && urls.every(u => imgCache.get(u)?.status === 'ready');
+}
+
+function preloadUrl(url, highPriority = false) {
+  if (!url) return Promise.resolve();
+  const existing = imgCache.get(url);
+  if (existing && (existing.status === 'ready' || existing.status === 'loading')) return existing.promise;
+  const img = new Image();
+  img.decoding = 'async';
+  if (highPriority) img.fetchPriority = 'high';
+  const entry = { status: 'loading', img, promise: null };
+  entry.promise = new Promise(resolve => {
+    img.onload = () => {
+      const done = () => { entry.status = 'ready'; resolve(); };
+      if (typeof img.decode === 'function') img.decode().then(done).catch(done);
+      else done();
+    };
+    img.onerror = () => { entry.status = 'err'; resolve(); };
+  });
+  imgCache.set(url, entry);
+  img.src = url;
+  return entry.promise;
+}
+
+function updateCacheBadge() {
+  const badge = document.getElementById('cacheBadge');
+  if (!badge || !DATA) return;
+  const s = DATA.scenarios[curIdx];
+  const total = s.frames.length;
+  let ready = 0;
+  for (let i = 0; i < total; i++) {
+    if (isFrameReady(s, i, curView)) ready++;
+  }
+  if (ready >= total) {
+    badge.style.display = 'none';
+  } else {
+    badge.style.display = 'inline-flex';
+    badge.textContent = `缓冲 ${ready}/${total}`;
+  }
+}
+
+function prefetchActiveView() {
+  const gen = ++prefetchGen;
+  const s = DATA.scenarios[curIdx];
+  const view = curView;
+  const n = s.frames.length;
+  // Build ordered queue starting from current frame so first frame loads immediately
+  const order = [];
+  for (let off = 0; off < n; off++) order.push((curFrame + off) % n);
+
+  // Immediately kick off current frame at high priority
+  const firstUrls = getFrameUrls(s, order[0], view);
+  Promise.all(firstUrls.map(u => preloadUrl(u, true))).then(() => {
+    if (gen !== prefetchGen) return;
+    updateCacheBadge();
+    // Then stream remaining frames with 3 concurrent workers (zero connection saturation)
+    const rest = [];
+    for (let i = 1; i < order.length; i++) {
+      for (const u of getFrameUrls(s, order[i], view)) {
+        if (imgCache.get(u)?.status !== 'ready') rest.push(u);
+      }
+    }
+    let ptr = 0;
+    const worker = async () => {
+      while (ptr < rest.length && gen === prefetchGen) {
+        const u = rest[ptr++];
+        await preloadUrl(u, false);
+        if (gen === prefetchGen) updateCacheBadge();
+      }
+    };
+    const concurrency = Math.min(3, rest.length);
+    for (let w = 0; w < concurrency; w++) worker();
+  });
+  updateCacheBadge();
+}
+
 function selectScenario(idx) {
   curIdx = idx;
   curFrame = 0;
@@ -1238,6 +1334,7 @@ function selectScenario(idx) {
   slider.max = Math.max(0, DATA.scenarios[curIdx].frames.length - 1);
   slider.value = 0;
   renderAll();
+  prefetchActiveView();
 }
 
 function renderStage() {
@@ -1268,19 +1365,46 @@ function renderStage() {
   if (curView === 'compare') {
     const bCnt = (s.method_stats.Rodrigues2025_2DBoxNearest || {}).counts || {};
     const pCnt = (s.method_stats.PhysAttrib || {}).counts || {};
-    stage.className = 'canvas-frame split-mode';
-    stage.innerHTML = `
-      <div class="split-pane">
-        <img src="${resolveImg(f.base)}" alt="Baseline 2D" />
-        <div class="split-lbl bad">传统 2D 框 · 误报 ${(bCnt.unmatched_alarms || 0) + (bCnt.glint_false_positive || 0)}</div>
-      </div>
-      <div class="split-pane">
-        <img src="${resolveImg(f.phys)}" alt="PhysAttrib v3" />
-        <div class="split-lbl good">PhysAttrib v3 · 误报 ${(pCnt.unmatched_alarms || 0) + (pCnt.glint_false_positive || 0)}</div>
-      </div>
-    `;
+    if (stageDomMode !== 'split') {
+      stageDomMode = 'split';
+      stage.className = 'canvas-frame split-mode';
+      stage.innerHTML = `
+        <div class="split-pane">
+          <img id="splitBaseImg" decoding="async" alt="Baseline 2D" />
+          <div class="split-lbl bad" id="splitBadLbl"></div>
+        </div>
+        <div class="split-pane">
+          <img id="splitPhysImg" decoding="async" alt="PhysAttrib v3" />
+          <div class="split-lbl good" id="splitGoodLbl"></div>
+        </div>
+      `;
+    }
+    const baseUrl = resolveImg(f.base);
+    const physUrl = resolveImg(f.phys);
+    preloadUrl(baseUrl, true);
+    preloadUrl(physUrl, true);
+    const baseImg = document.getElementById('splitBaseImg');
+    const physImg = document.getElementById('splitPhysImg');
+    if (baseImg.dataset.src !== baseUrl) { baseImg.dataset.src = baseUrl; baseImg.src = baseUrl; }
+    if (physImg.dataset.src !== physUrl) { physImg.dataset.src = physUrl; physImg.src = physUrl; }
+    document.getElementById('splitBadLbl').textContent = `传统 2D 框 · 误报 ${(bCnt.unmatched_alarms || 0) + (bCnt.glint_false_positive || 0)}`;
+    document.getElementById('splitGoodLbl').textContent = `PhysAttrib v3 · 误报 ${(pCnt.unmatched_alarms || 0) + (pCnt.glint_false_positive || 0)}`;
   } else {
-    stage.className = 'canvas-frame';
+    if (stageDomMode !== 'single') {
+      stageDomMode = 'single';
+      stage.className = 'canvas-frame';
+      stage.innerHTML = `
+        <img id="stageMainImg" decoding="async" alt="Dual-Spec Frame" />
+        <div class="canvas-hud-tl" id="stageHudTl"></div>
+        <div class="canvas-hud-tr" id="stageHudTr"></div>
+        <div class="canvas-hud-bl" id="stageLegend">
+          <span><i class="leg-dot" style="background:#10d998;"></i>确认电晕</span>
+          <span><i class="leg-dot" style="background:#f59e0b;"></i>× 剔除反光</span>
+          <span><i class="leg-dot" style="background:#ff4d67;"></i>污闪高危</span>
+          <span><i class="leg-dot" style="background:#38bdf8;"></i>○ 置信拒识</span>
+        </div>
+      `;
+    }
     const viewTitles = {
       phys: '双光融合 · PhysAttrib v3',
       base: '自然光 RGB · 传统 2D 框',
@@ -1289,20 +1413,13 @@ function renderStage() {
       gt: '物理真值 · 绿=放电 · 红=反光'
     };
     const imgKey = f[curView] ? curView : 'phys';
-    const legendHtml = curView === 'phys'
-      ? `<div class="canvas-hud-bl">
-          <span><i class="leg-dot" style="background:#10d998;"></i>确认电晕</span>
-          <span><i class="leg-dot" style="background:#f59e0b;"></i>× 剔除反光</span>
-          <span><i class="leg-dot" style="background:#ff4d67;"></i>污闪高危</span>
-          <span><i class="leg-dot" style="background:#38bdf8;"></i>○ 置信拒识</span>
-         </div>`
-      : '';
-    stage.innerHTML = `
-      <img src="${resolveImg(f[imgKey])}" alt="${curView}" />
-      <div class="canvas-hud-tl">${viewTitles[curView] || ''}</div>
-      <div class="canvas-hud-tr">${chips.join('')}</div>
-      ${legendHtml}
-    `;
+    const url = resolveImg(f[imgKey]);
+    preloadUrl(url, true);
+    const mainImg = document.getElementById('stageMainImg');
+    if (mainImg.dataset.src !== url) { mainImg.dataset.src = url; mainImg.src = url; }
+    document.getElementById('stageHudTl').textContent = viewTitles[curView] || '';
+    document.getElementById('stageHudTr').innerHTML = chips.join('');
+    document.getElementById('stageLegend').style.display = curView === 'phys' ? 'flex' : 'none';
   }
 
   document.getElementById('frameBadge').textContent = `F${String(curFrame + 1).padStart(2, '0')} / ${s.frames.length}`;
@@ -1750,17 +1867,18 @@ function initDemoTab() {
   if (!DATA) return;
   renderGlobalKpis();
   renderAll();
+  prefetchActiveView();
 
   document.querySelectorAll('#viewPills .v-pill').forEach(btn => {
-    btn.onclick = () => { curView = btn.dataset.view; syncViewButtons(); renderStage(); };
+    btn.onclick = () => { curView = btn.dataset.view; syncViewButtons(); renderStage(); prefetchActiveView(); };
   });
   document.getElementById('btnSplitToggle').onclick = () => {
     curView = curView === 'compare' ? 'phys' : 'compare';
-    syncViewButtons(); renderStage();
+    syncViewButtons(); renderStage(); prefetchActiveView();
   };
   document.getElementById('btnGtPeek').onclick = () => {
     curView = curView === 'gt' ? 'phys' : 'gt';
-    syncViewButtons(); renderStage();
+    syncViewButtons(); renderStage(); prefetchActiveView();
   };
   document.getElementById('btnJump3D').onclick = async () => {
     const key = inferStudioKey(DATA.scenarios[curIdx]);
@@ -1794,15 +1912,19 @@ function initDemoTab() {
 
   setInterval(() => {
     if (!demoPlaying || activeTab !== 'demo') return;
-    const n = DATA.scenarios[curIdx].frames.length;
-    curFrame = (curFrame + 1) % n;
+    const s = DATA.scenarios[curIdx];
+    const n = s.frames.length;
+    const nextFrame = (curFrame + 1) % n;
+    // Only advance to frames already decoded in RAM -> 100% zero flicker on slow networks!
+    if (!isFrameReady(s, nextFrame, curView)) return;
+    curFrame = nextFrame;
     document.getElementById('frameSlider').value = curFrame;
     renderStage();
   }, 320);
 }
 
 // =========================================================================
-// 5. TAB 2: Full-Width 3D Digital Twin
+// 5. TAB 2: Full-Width 3D Digital Twin (Dynamically Imported On-Demand!)
 // =========================================================================
 const STUDIO_SHORT_DISCHARGE = {
   studio_A_220kv: '主变套管 · 局部电晕',
@@ -1812,42 +1934,52 @@ const STUDIO_SHORT_DISCHARGE = {
 
 async function ensureViewer3D() {
   if (viewer3d) return viewer3d;
+  if (viewer3dPromise) return viewer3dPromise;
   const loaderOverlay = document.getElementById('loaderOverlay');
   const loaderText = document.getElementById('loaderText');
   const loaderBar = document.getElementById('loaderBar');
+  loaderOverlay.classList.remove('hidden');
+  loaderText.textContent = '按需加载 3D 渲染引擎...';
+  loaderBar.style.width = '10%';
 
-  viewer3d = new Substation3DViewer(document.getElementById('threeMount'), {
-    onLoadStart: (meta) => {
-      document.getElementById('hudStudioName').textContent = meta.shortName;
-      document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
-      loaderOverlay.classList.remove('hidden');
-      loaderText.textContent = `加载 ${meta.shortName}...`;
-      loaderBar.style.width = '14%';
-    },
-    onLoadProgress: (pct) => {
-      loaderBar.style.width = `${Math.max(14, pct)}%`;
-      loaderText.textContent = `加载 3D 变电站模型 (${pct}%)`;
-    },
-    onLoadComplete: (meta) => {
-      document.getElementById('hudStudioName').textContent = meta.shortName;
-      document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
-      loaderBar.style.width = '100%';
-      loaderOverlay.classList.add('hidden');
-      setActiveCamPill('patrol');
-    },
-    onLoadError: (err) => {
-      loaderText.textContent = `加载失败: ${err && err.message ? err.message : err}`;
-    },
-    onFps: (fps) => {
-      document.getElementById('hudFps').textContent = `${fps} FPS`;
-    },
-    onAutoRotateChange: (on) => {
-      document.getElementById('btnAutoRotate').classList.toggle('active', on);
-    }
-  });
-  await viewer3d.init();
-  window.__viewer3d = viewer3d;
-  return viewer3d;
+  viewer3dPromise = (async () => {
+    const { Substation3DViewer } = await import('./viewer3d.js');
+    loaderBar.style.width = '24%';
+    const v = new Substation3DViewer(document.getElementById('threeMount'), {
+      onLoadStart: (meta) => {
+        document.getElementById('hudStudioName').textContent = meta.shortName;
+        document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
+        loaderOverlay.classList.remove('hidden');
+        loaderText.textContent = `加载 ${meta.shortName}...`;
+        loaderBar.style.width = '28%';
+      },
+      onLoadProgress: (pct) => {
+        loaderBar.style.width = `${Math.max(28, pct)}%`;
+        loaderText.textContent = `加载 3D 变电站模型 (${pct}%)`;
+      },
+      onLoadComplete: (meta) => {
+        document.getElementById('hudStudioName').textContent = meta.shortName;
+        document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
+        loaderBar.style.width = '100%';
+        loaderOverlay.classList.add('hidden');
+        setActiveCamPill('patrol');
+      },
+      onLoadError: (err) => {
+        loaderText.textContent = `加载失败: ${err && err.message ? err.message : err}`;
+      },
+      onFps: (fps) => {
+        document.getElementById('hudFps').textContent = `${fps} FPS`;
+      },
+      onAutoRotateChange: (on) => {
+        document.getElementById('btnAutoRotate').classList.toggle('active', on);
+      }
+    });
+    await v.init();
+    viewer3d = v;
+    window.__viewer3d = v;
+    return v;
+  })();
+  return viewer3dPromise;
 }
 
 function setActiveCamPill(preset) {
@@ -1890,36 +2022,42 @@ document.getElementById('btnLighting').addEventListener('click', (e) => {
 // =========================================================================
 const GALLERY_ITEMS = [
   {
+    thumb: './gallery/thumbs/board_three_substations.webp',
     src: './gallery/board_three_substations.jpg',
     badge: '三座片场',
     title: '三座异构 3D 变电站片场全景',
     desc: '片场 A (220kV 主变) · 片场 B (500kV 开关场) · 片场 C (紧凑型 GIS 套管区)'
   },
   {
+    thumb: './gallery/thumbs/board_tri_spectrum_same_scene.webp',
     src: './gallery/board_tri_spectrum_same_scene.jpg',
     badge: '三光对比',
     title: '自然光 · 紫外 · 红外三光对比',
     desc: '早期微弱冷电晕仅紫外可提前数周捕获，后期电弧三光协同预警'
   },
   {
+    thumb: './gallery/thumbs/board1_public_datasets_overlap.webp',
     src: './gallery/board1_public_datasets_overlap.jpg',
     badge: '公开数据集',
     title: '2,910 张公开实拍 2D 框重叠核验',
     desc: 'UVInsDet (26.8%) · Substation-15 (87.3%) · Power-Equip (95.9%) 多部件重叠实证'
   },
   {
+    thumb: './gallery/thumbs/board4_injection_zoom_closeup.webp',
     src: './gallery/board4_injection_zoom_closeup.jpg',
     badge: '5× 波形',
     title: '真机 5×：100Hz 脉动 vs 直流反光',
     desc: '真电晕呈现 30fps 下 3 帧交流脉动 (R²=0.97)，烈日反光呈平直直流线 (R²=0.00)'
   },
   {
+    thumb: './gallery/thumbs/board3_sim2real_injection_compare.webp',
     src: './gallery/board3_sim2real_injection_compare.jpg',
     badge: '半实物闭环',
     title: '220kV 半实物双光注入对比',
     desc: '白天强反光与夜间暗噪下 PhysAttrib v3 精准归因且反光零误报'
   },
   {
+    thumb: './gallery/thumbs/board2_sim2real_30_gallery.webp',
     src: './gallery/board2_sim2real_30_gallery.jpg',
     badge: '真机 30 图',
     title: 'UVInsDet 30 张独立真机留出集',
@@ -1930,7 +2068,9 @@ const GALLERY_ITEMS = [
 let lbIdx = 0;
 let lbNative = false;
 
-function initGallery() {
+function ensureGallery() {
+  if (galleryMounted) return;
+  galleryMounted = true;
   const grid = document.getElementById('galleryGrid');
   grid.innerHTML = GALLERY_ITEMS.map((item, idx) => `
     <article class="gal-card" data-gidx="${idx}">
@@ -1939,7 +2079,7 @@ function initGallery() {
         <span class="gal-zoom">🔍 1:1 放大</span>
       </div>
       <div class="gal-thumb">
-        <img src="${item.src}" alt="${item.title}" loading="lazy" />
+        <img src="${item.thumb}" alt="${item.title}" decoding="async" />
       </div>
       <div class="gal-foot">${item.title}</div>
     </article>
@@ -1960,6 +2100,7 @@ function initGallery() {
 }
 
 function openLightbox(idx) {
+  ensureGallery();
   lbIdx = idx;
   const item = GALLERY_ITEMS[idx];
   document.getElementById('lbTitle').textContent = `[${idx + 1}/${GALLERY_ITEMS.length}] ${item.title}`;
@@ -1979,13 +2120,18 @@ function applyLbZoom() {
 }
 
 // =========================================================================
-// 7. Video Walkthrough Guide Modal + ESC Key Handler
+// 7. Video Walkthrough Guide Modal (100% Lazy — 0 bytes until clicked!)
 // =========================================================================
 const videoModal = document.getElementById('videoGuideModal');
 const videoEl = document.getElementById('walkthroughVideo');
 document.getElementById('btnOpenVideoGuide').onclick = () => {
+  if (!videoEl.getAttribute('src')) {
+    if (videoEl.dataset.poster) videoEl.poster = videoEl.dataset.poster;
+    videoEl.src = videoEl.dataset.src;
+    videoEl.preload = 'auto';
+    videoEl.load();
+  }
   videoModal.classList.add('open');
-  if (videoEl.readyState < 1) videoEl.load();
   videoEl.currentTime = 0;
   videoEl.play().catch(() => {});
 };
@@ -2013,7 +2159,7 @@ window.__APP = {
   switchTab,
   selectScenario,
   selectStudio3D,
-  setView: (v) => { curView = v; syncViewButtons(); renderStage(); },
+  setView: (v) => { curView = v; syncViewButtons(); renderStage(); prefetchActiveView(); },
   setFrame: (f) => { curFrame = f; document.getElementById('frameSlider').value = f; renderStage(); },
   setPlaying: (p) => { demoPlaying = p; document.getElementById('playBtn').textContent = p ? '⏸ 暂停' : '▶ 播放'; },
   openReportDrawer,
@@ -2023,9 +2169,8 @@ window.__APP = {
   openSim2RealModal
 };
 
-// Boot
+// Boot (ultra-fast first paint: Tab 2 Three.js, Tab 3 Gallery & Video stay 100% unloaded until clicked)
 initDemoTab();
-initGallery();
 switchTab(getTabFromHash(), false);
 </script>
 </body>
