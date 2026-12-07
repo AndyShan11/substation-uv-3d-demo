@@ -3,680 +3,1053 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>SubstationUV-3D Ultra × PhysAttrib v3 | 变电站双光弱放电智能诊断与 3D 数字孪生平台</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070d14'/%3E%3Ccircle cx='16' cy='16' r='8' fill='%2310d998'/%3E%3C/svg%3E" />
+<title>SubstationUV-3D · 双光弱放电诊断与 3D 数字孪生平台</title>
 <style>
   :root {
-    --bg: #060b10;
-    --panel: #0d161f;
-    --panel-alt: #12202c;
-    --border: rgba(88, 166, 155, 0.24);
-    --text: #eaf3f2;
-    --muted: #8ea6ac;
+    --bg: #070d14;
+    --bg-elev: #0c1622;
+    --surface: #0f1b28;
+    --surface-2: #142434;
+    --surface-hover: #182c3f;
+    --border: rgba(120, 180, 198, 0.16);
+    --border-strong: rgba(120, 180, 198, 0.30);
+    --text: #eef6f7;
+    --text-soft: #b9cdd3;
+    --muted: #7c97a1;
     --emerald: #10d998;
-    --violet: #c864ff;
-    --danger: #ff4f64;
-    --amber: #ffb020;
+    --emerald-bg: rgba(16, 217, 152, 0.14);
     --cyan: #38bdf8;
+    --cyan-bg: rgba(56, 189, 248, 0.14);
+    --violet: #c084fc;
+    --violet-bg: rgba(192, 132, 252, 0.14);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245, 158, 11, 0.15);
+    --danger: #ff4d67;
+    --danger-bg: rgba(255, 77, 103, 0.16);
+    --radius-lg: 14px;
+    --radius-md: 10px;
+    --radius-sm: 7px;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body {
-    background: radial-gradient(circle at 12% 0%, #0d242a 0%, var(--bg) 50%);
+    background:
+      radial-gradient(900px 520px at 8% -5%, rgba(16, 217, 152, 0.08), transparent 60%),
+      radial-gradient(800px 460px at 92% 0%, rgba(56, 189, 248, 0.07), transparent 58%),
+      var(--bg);
     color: var(--text);
-    font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
-    line-height: 1.48;
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    line-height: 1.42;
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
 
-  /* ===== Unified Top Header & 3-Tab Nav ===== */
-  .site-header {
-    position: sticky; top: 0; z-index: 60;
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 11px 22px; border-bottom: 1px solid var(--border);
-    background: rgba(7, 13, 20, 0.94); backdrop-filter: blur(12px);
-    gap: 14px; flex-wrap: wrap;
+  /* ==================== 1. ULTRA-CLEAN TOP NAV ==================== */
+  .topbar {
+    position: sticky; top: 0; z-index: 80;
+    height: 58px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+    padding: 0 24px;
+    background: rgba(7, 13, 20, 0.90);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
   }
-  .brand { display: flex; align-items: center; gap: 11px; }
-  .brand-dot {
-    width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
-    background: var(--emerald); box-shadow: 0 0 14px var(--emerald);
+  .brand {
+    display: flex; align-items: center; gap: 10px;
   }
-  .brand h1 { font-size: 16.5px; font-weight: 800; letter-spacing: 0.3px; }
-  .brand span { font-size: 11.2px; color: var(--muted); display: block; margin-top: 1px; }
+  .brand-mark {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--emerald);
+    box-shadow: 0 0 12px var(--emerald);
+    flex-shrink: 0;
+  }
+  .brand-name {
+    font-size: 16px; font-weight: 800; letter-spacing: 0.4px; color: #f4fbfb;
+  }
+  .brand-ver {
+    font-size: 10.5px; font-weight: 700; color: var(--emerald);
+    background: var(--emerald-bg); border: 1px solid rgba(16, 217, 152, 0.35);
+    padding: 1px 7px; border-radius: 999px;
+  }
 
   .main-nav {
-    display: flex; gap: 6px; padding: 4px; border-radius: 10px;
-    background: rgba(16, 29, 40, 0.9); border: 1px solid var(--border);
-    flex-wrap: wrap;
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 4px; border-radius: 999px;
+    background: rgba(15, 27, 40, 0.95);
+    border: 1px solid var(--border-strong);
   }
   .nav-tab {
-    background: transparent; color: var(--muted); border: 1px solid transparent;
-    border-radius: 7px; padding: 7px 14px; font-size: 12.8px; font-weight: 700;
-    cursor: pointer; transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 6px;
+    background: transparent; color: var(--muted); border: none;
+    border-radius: 999px; padding: 7px 18px;
+    font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: all 0.16s ease; display: inline-flex; align-items: center; gap: 7px;
+    white-space: nowrap;
   }
-  .nav-tab:hover { color: var(--text); background: rgba(16, 217, 152, 0.08); }
+  .nav-tab:hover { color: var(--text); }
   .nav-tab.active {
-    background: linear-gradient(135deg, rgba(16, 217, 152, 0.22), rgba(56, 189, 248, 0.16));
-    color: #f0fff9; border-color: rgba(16, 217, 152, 0.55);
-    box-shadow: 0 0 14px rgba(16, 217, 152, 0.18);
+    background: linear-gradient(135deg, rgba(16, 217, 152, 0.24), rgba(56, 189, 248, 0.20));
+    color: #ffffff;
+    box-shadow: inset 0 0 0 1px rgba(16, 217, 152, 0.55), 0 0 14px rgba(16, 217, 152, 0.16);
   }
-  .nav-tab .tab-badge {
-    font-size: 10px; padding: 1px 6px; border-radius: 999px;
-    background: rgba(16, 217, 152, 0.16); color: var(--emerald);
+  .nav-num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 18px; height: 18px; border-radius: 50%; font-size: 11px; font-weight: 800;
+    background: rgba(255, 255, 255, 0.08); color: var(--text-soft);
   }
-  .nav-tab.active .tab-badge { background: var(--emerald); color: #041611; }
+  .nav-tab.active .nav-num { background: var(--emerald); color: #041510; }
 
-  .badge-row { display: flex; gap: 7px; flex-wrap: wrap; }
-  .pill {
-    font-size: 10.8px; padding: 4px 9px; border-radius: 999px;
-    border: 1px solid var(--border); background: rgba(16, 217, 152, 0.09);
-    color: var(--emerald); font-weight: 600; white-space: nowrap;
+  .topbar-right {
+    display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   }
-  .pill.uv { color: var(--violet); background: rgba(200, 100, 255, 0.10); border-color: rgba(200, 100, 255, 0.30); }
-  .pill.cyan { color: var(--cyan); background: rgba(56, 189, 248, 0.10); border-color: rgba(56, 189, 248, 0.30); }
+  .guide-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(56, 189, 248, 0.14); color: var(--cyan);
+    border: 1px solid rgba(56, 189, 248, 0.42);
+    border-radius: 999px; padding: 5px 13px;
+    font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .guide-btn:hover { background: var(--cyan); color: #04131c; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11.5px; font-weight: 600; color: var(--text-soft);
+    background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+    padding: 5px 11px; border-radius: 999px; white-space: nowrap;
+  }
+  .status-pill::before {
+    content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--emerald);
+  }
 
   .tab-panel { display: none; }
   .tab-panel.active { display: block; }
 
-  .container { max-width: 1560px; margin: 0 auto; padding: 16px 22px 40px; }
-
-  /* ===== Tab 1: Demo Styles (Native Fusion) ===== */
-  .kpi-grid {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px; margin-bottom: 16px;
+  /* ==================== SHARED MODULE CARD CHROME ==================== */
+  .page-wrap {
+    max-width: 1820px; margin: 0 auto; padding: 10px 22px 16px;
+    display: flex; flex-direction: column; gap: 11px;
   }
-  .kpi-card {
-    background: linear-gradient(180deg, rgba(19, 33, 45, 0.92), rgba(11, 20, 28, 0.92));
-    border: 1px solid var(--border); border-radius: 10px; padding: 13px 16px;
+  .module-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 11px 14px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.24);
   }
-  .kpi-label { font-size: 12px; color: var(--muted); }
-  .kpi-val { font-size: 24px; font-weight: 800; margin: 4px 0 2px; letter-spacing: -0.5px; }
-  .kpi-sub { font-size: 11.4px; color: var(--muted); }
-  .kpi-val.good { color: var(--emerald); }
-  .kpi-val.uv { color: var(--violet); }
-  .kpi-val.cyan { color: var(--cyan); }
-  .kpi-val.amber { color: var(--amber); }
-
-  .sc-group-label {
-    font-size: 11.5px; color: var(--muted); font-weight: 700; letter-spacing: 0.4px;
-    margin: 4px 0 7px;
-  }
-  .scenario-bar {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px; margin-bottom: 14px;
-  }
-  .sc-btn {
-    text-align: left; background: var(--panel); border: 1px solid var(--border);
-    border-radius: 10px; padding: 10px 12px; color: var(--text);
-    cursor: pointer; transition: all 0.16s ease;
-  }
-  .sc-btn:hover { border-color: rgba(16, 217, 152, 0.55); transform: translateY(-1px); }
-  .sc-btn.active {
-    border-color: var(--emerald);
-    background: linear-gradient(135deg, rgba(16, 217, 152, 0.14), rgba(14, 24, 33, 0.95));
-    box-shadow: 0 0 0 1px rgba(16, 217, 152, 0.25);
-  }
-  .sc-btn.mode-card.active {
-    border-color: var(--violet);
-    background: linear-gradient(135deg, rgba(200, 100, 255, 0.14), rgba(14, 24, 33, 0.95));
-    box-shadow: 0 0 0 1px rgba(200, 100, 255, 0.28);
-  }
-  .sc-btn.studio-card { border-color: rgba(56, 189, 248, 0.28); }
-  .sc-btn.studio-card.active { border-color: var(--cyan); background: linear-gradient(180deg, #0c2432, #0d1720); }
-  .sc-id { font-size: 11px; color: var(--emerald); font-weight: 700; }
-  .sc-btn.mode-card .sc-id { color: var(--violet); }
-  .sc-btn.studio-card .sc-id { color: var(--cyan); }
-  .sc-title { font-size: 12.6px; font-weight: 600; margin: 3px 0; }
-  .sc-tags { font-size: 11px; color: var(--muted); }
-
-  .main-grid {
-    display: grid; grid-template-columns: 1.56fr 0.94fr;
-    gap: 16px; align-items: start; margin-bottom: 16px;
-  }
-  .card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px 16px;
-  }
-  .card-head {
+  .mod-head {
     display: flex; align-items: center; justify-content: space-between;
-    margin-bottom: 11px; gap: 10px; flex-wrap: wrap;
+    gap: 10px; margin-bottom: 9px; flex-wrap: wrap;
   }
-  .card-title { font-size: 14.5px; font-weight: 700; }
-
-  .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .tab-btn {
-    background: var(--panel-alt); color: var(--muted);
-    border: 1px solid var(--border); border-radius: 6px;
-    padding: 5px 10px; font-size: 12px; cursor: pointer;
+  .mod-title {
+    display: inline-flex; align-items: center; gap: 9px;
+    font-size: 13.5px; font-weight: 800; letter-spacing: 0.3px; color: #f2fbfc;
   }
-  .tab-btn.active { background: var(--emerald); color: #041410; font-weight: 700; border-color: var(--emerald); }
+  .mod-bar {
+    width: 3.5px; height: 15px; border-radius: 3px; background: var(--emerald);
+    flex-shrink: 0;
+  }
+  .mod-bar.cyan { background: var(--cyan); }
+  .mod-bar.violet { background: var(--violet); }
+  .mod-bar.amber { background: var(--amber); }
+  .mod-bar.danger { background: var(--danger); }
 
-  .jump-3d-btn {
-    background: rgba(56, 189, 248, 0.14); color: var(--cyan);
-    border: 1px solid rgba(56, 189, 248, 0.45); border-radius: 6px;
-    padding: 5px 10px; font-size: 11.8px; font-weight: 700; cursor: pointer;
+  .mini-pill {
+    font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.06); color: var(--text-soft);
+    border: 1px solid var(--border); white-space: nowrap;
+  }
+  .mini-pill.emerald { background: var(--emerald-bg); color: var(--emerald); border-color: rgba(16, 217, 152, 0.36); }
+  .mini-pill.cyan { background: var(--cyan-bg); color: var(--cyan); border-color: rgba(56, 189, 248, 0.36); }
+  .mini-pill.amber { background: var(--amber-bg); color: var(--amber); border-color: rgba(245, 158, 11, 0.38); }
+  .mini-pill.danger { background: var(--danger-bg); color: #ff7c8f; border-color: rgba(255, 77, 103, 0.45); }
+  .mini-pill.violet { background: var(--violet-bg); color: var(--violet); border-color: rgba(192, 132, 252, 0.38); }
+
+  /* ==================== TAB 1: MODULE 1 — SCENARIO SELECTOR ==================== */
+  .scenario-module {
+    background: linear-gradient(180deg, rgba(16, 29, 43, 0.96), rgba(11, 21, 31, 0.96));
+    padding: 11px 15px 13px;
+  }
+  .sc-groups-row {
+    display: grid;
+    grid-template-columns: 2.35fr 0.72fr 0.72fr 0.66fr;
+    gap: 12px;
+    align-items: stretch;
+  }
+  .sc-group {
+    background: rgba(7, 14, 22, 0.58);
+    border: 1px solid rgba(120, 180, 198, 0.14);
+    border-radius: var(--radius-md);
+    padding: 8px 10px 9px;
+    display: flex; flex-direction: column; gap: 7px;
+  }
+  .sc-group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.3px; color: var(--text-soft);
+  }
+  .sc-group-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .g-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .g-dot.a { background: var(--emerald); }
+  .g-dot.b { background: var(--cyan); }
+  .g-dot.c { background: var(--violet); }
+  .g-dot.r { background: var(--amber); }
+
+  .sc-cards-a { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .sc-cards-stack { display: flex; flex-direction: column; gap: 6px; flex: 1; justify-content: space-between; }
+
+  .sc-chip {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    width: 100%; text-align: left;
+    background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 8px; padding: 7px 9px; color: var(--text);
+    cursor: pointer; transition: all 0.14s ease;
+  }
+  .sc-chip:hover { background: var(--surface-hover); border-color: rgba(16, 217, 152, 0.42); }
+  .sc-chip.active {
+    background: linear-gradient(135deg, rgba(16, 217, 152, 0.22), rgba(16, 36, 52, 0.96));
+    border-color: var(--emerald);
+    box-shadow: 0 0 0 1px rgba(16, 217, 152, 0.32), 0 4px 12px rgba(16, 217, 152, 0.14);
+  }
+  .sc-chip-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .sev-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .sev-dot.critical { background: var(--danger); box-shadow: 0 0 8px var(--danger); }
+  .sev-dot.major { background: var(--amber); box-shadow: 0 0 7px var(--amber); }
+  .sev-dot.minor { background: var(--cyan); }
+  .sev-dot.normal { background: var(--emerald); }
+  .sev-dot.occluded { background: var(--violet); }
+
+  .sc-chip-name {
+    font-size: 12px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .sc-chip-badge {
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    flex-shrink: 0; white-space: nowrap;
+  }
+  .sc-chip-badge.critical { background: var(--danger-bg); color: #ff8597; }
+  .sc-chip-badge.major { background: var(--amber-bg); color: #fbbf24; }
+  .sc-chip-badge.minor { background: var(--cyan-bg); color: #7dd3fc; }
+  .sc-chip-badge.normal { background: var(--emerald-bg); color: var(--emerald); }
+  .sc-chip-badge.occluded { background: var(--violet-bg); color: #d8b4fe; }
+
+  .sim2real-tile {
+    flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+    background: linear-gradient(145deg, rgba(245, 158, 11, 0.10), rgba(16, 217, 152, 0.08));
+    border: 1px solid rgba(245, 158, 11, 0.32);
+    border-radius: 8px; padding: 9px 11px; cursor: pointer; text-align: left; color: var(--text);
     transition: all 0.15s ease;
   }
-  .jump-3d-btn:hover { background: var(--cyan); color: #04131b; }
+  .sim2real-tile:hover {
+    border-color: var(--amber); transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(245, 158, 11, 0.14);
+  }
+  .s2r-big { font-size: 20px; font-weight: 900; color: var(--emerald); line-height: 1.1; }
+  .s2r-row { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-soft); margin-top: 4px; }
+  .s2r-cta { font-size: 10.5px; font-weight: 700; color: var(--amber); margin-top: 4px; }
 
-  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .compare-grid.single { grid-template-columns: 1fr; }
-  .viewport {
-    position: relative; background: #04080b; border-radius: 8px;
-    overflow: hidden; border: 1px solid rgba(255,255,255,0.08);
+  /* ==================== TAB 1: WORKSPACE SPLIT (60% / 40%) ==================== */
+  .workspace-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.54fr) minmax(430px, 1fr);
+    gap: 13px;
+    align-items: start;
   }
-  .viewport img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; }
-  .vp-tag {
-    position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700;
-    padding: 3px 9px; border-radius: 5px; background: rgba(6, 12, 18, 0.88);
-    border: 1px solid rgba(255,255,255,0.14);
-  }
-  .vp-tag.bad { color: #ff7a8a; border-color: rgba(255, 79, 100, 0.45); }
-  .vp-tag.good { color: var(--emerald); border-color: rgba(16, 217, 152, 0.45); }
-  .vp-stat {
-    position: absolute; bottom: 8px; right: 8px; font-size: 11px;
-    padding: 3px 8px; border-radius: 5px; background: rgba(6, 12, 18, 0.88); color: var(--text);
+  .left-col {
+    display: flex; flex-direction: column; gap: 11px; min-width: 0;
   }
 
-  .controls {
-    display: flex; align-items: center; gap: 12px;
-    margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+  /* Left Stage */
+  .stage-module {
+    display: flex; flex-direction: column; gap: 9px;
   }
-  .play-btn {
-    background: var(--emerald); color: #031510; border: none;
-    border-radius: 6px; padding: 6px 14px; font-weight: 700;
-    font-size: 12.5px; cursor: pointer;
+  .view-pills {
+    display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap;
+    background: rgba(7, 14, 22, 0.72); border: 1px solid var(--border);
+    border-radius: 999px; padding: 3px;
   }
-  .controls input[type="range"] { flex: 1; accent-color: var(--emerald); }
-  .frame-readout { font-size: 12px; color: var(--muted); min-width: 135px; text-align: right; font-variant-numeric: tabular-nums; }
-
-  .formula-box {
-    background: var(--panel-alt); border-left: 3px solid var(--emerald);
-    border-radius: 6px; padding: 7px 10px; margin-bottom: 7px; font-size: 12px;
+  .v-pill {
+    background: transparent; color: var(--muted); border: none;
+    border-radius: 999px; padding: 5px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
   }
-  .formula-box.rad { border-left-color: var(--violet); }
-  .formula-box.mode { border-left-color: var(--cyan); }
-  .formula-box strong { color: var(--emerald); display: block; margin-bottom: 2px; font-size: 11.8px; }
-  .formula-box.rad strong { color: var(--violet); }
-  .formula-box.mode strong { color: var(--cyan); }
-  .formula-code { font-family: "Consolas", "JetBrains Mono", monospace; color: #c7f9ea; font-size: 11px; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 4px; }
-  th, td { padding: 6px 5px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
-  th { color: var(--muted); font-weight: 600; font-size: 11px; }
-  .num { text-align: right; font-variant-numeric: tabular-nums; }
-  .status-chip {
-    display: inline-block; padding: 2px 7px; border-radius: 4px;
-    font-size: 10.5px; font-weight: 700; white-space: nowrap;
+  .v-pill:hover { color: var(--text); }
+  .v-pill.active {
+    background: var(--emerald); color: #041611;
+    box-shadow: 0 0 10px rgba(16, 217, 152, 0.28);
   }
-  .chip-ok { background: rgba(16, 217, 152, 0.16); color: var(--emerald); }
-  .chip-rej { background: rgba(255, 176, 32, 0.16); color: var(--amber); }
-  .chip-abs { background: rgba(56, 189, 248, 0.16); color: var(--cyan); }
-  .chip-crit { background: rgba(255, 79, 100, 0.20); color: #ff7a8a; }
-
-  .legend {
-    display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px;
-    font-size: 11.5px; color: var(--muted);
-  }
-  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
-
-  .diag-panel {
-    background: linear-gradient(135deg, rgba(16, 30, 42, 0.96), rgba(9, 17, 24, 0.98));
+  .stage-tools { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .ghost-btn {
+    background: rgba(56, 189, 248, 0.12); color: var(--cyan);
     border: 1px solid rgba(56, 189, 248, 0.34);
-    border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+    border-radius: 999px; padding: 5px 11px; font-size: 11.5px; font-weight: 700;
+    cursor: pointer; transition: all 0.14s ease; white-space: nowrap;
   }
-  .diag-header {
-    display: flex; align-items: center; justify-content: space-between;
-    gap: 12px; flex-wrap: wrap; padding-bottom: 12px; margin-bottom: 12px;
-    border-bottom: 1px solid rgba(88, 166, 155, 0.22);
-  }
-  .diag-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .export-btn {
-    background: rgba(56, 189, 248, 0.14); color: var(--cyan);
-    border: 1px solid rgba(56, 189, 248, 0.42); border-radius: 7px;
-    padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
-    transition: all 0.15s ease;
-  }
-  .export-btn:hover { background: var(--cyan); color: #04131a; }
-  .export-btn.md {
-    background: rgba(16, 217, 152, 0.14); color: var(--emerald);
-    border-color: rgba(16, 217, 152, 0.42);
-  }
-  .export-btn.md:hover { background: var(--emerald); color: #041510; }
-  .diag-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; }
-  .diag-hero-row {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    background: rgba(8, 15, 22, 0.72); border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 9px; padding: 12px 14px; margin-bottom: 10px;
-  }
-  .risk-badge {
-    display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px;
-    border-radius: 999px; font-size: 12px; font-weight: 800;
-  }
-  .risk-normal { background: rgba(16, 217, 152, 0.18); color: var(--emerald); border: 1px solid rgba(16, 217, 152, 0.4); }
-  .risk-minor { background: rgba(56, 189, 248, 0.18); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.4); }
-  .risk-major { background: rgba(255, 176, 32, 0.20); color: var(--amber); border: 1px solid rgba(255, 176, 32, 0.45); }
-  .risk-critical { background: rgba(255, 79, 100, 0.22); color: #ff7385; border: 1px solid rgba(255, 79, 100, 0.55); }
-  .health-box { text-align: right; min-width: 92px; }
-  .health-num { font-size: 26px; font-weight: 800; line-height: 1.05; }
-  .health-lbl { font-size: 10.5px; color: var(--muted); }
-  .diag-sec-title { font-size: 12px; font-weight: 700; color: var(--cyan); margin: 9px 0 5px; }
-  .diag-list { list-style: none; display: flex; flex-direction: column; gap: 5px; }
-  .diag-list li {
-    font-size: 12.2px; background: rgba(18, 32, 44, 0.65);
-    border-left: 2.5px solid var(--emerald); padding: 6px 10px; border-radius: 5px;
-  }
-  .diag-list.actions li { border-left-color: var(--amber); }
-  .trend-box {
-    font-size: 12.2px; background: rgba(200, 100, 255, 0.09);
-    border: 1px solid rgba(200, 100, 255, 0.28); border-radius: 7px; padding: 8px 11px;
-  }
-  .repo-box {
-    font-size: 12.2px; background: rgba(56, 189, 248, 0.10);
-    border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 8px; padding: 10px 12px; margin-top: 8px;
-  }
-  .repo-metrics {
-    display: flex; gap: 10px; flex-wrap: wrap; margin-top: 7px;
-    font-family: "Consolas", "JetBrains Mono", monospace; font-size: 11px; color: #bfefff;
-  }
-  .repo-metrics span {
-    background: rgba(6, 14, 22, 0.72); padding: 3px 8px; border-radius: 4px;
-    border: 1px solid rgba(56, 189, 248, 0.28);
-  }
-  .sim2real-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .ghost-btn:hover, .ghost-btn.active { background: var(--cyan); color: #04151e; }
 
-  /* ===== Tab 2: 3D Digital Twin Viewer Styles ===== */
-  .studio-selector {
-    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px; margin-bottom: 14px;
+  .canvas-frame {
+    position: relative; background: #03070c;
+    border-radius: 11px; overflow: hidden;
+    border: 1px solid rgba(120, 180, 198, 0.22);
+    aspect-ratio: 16 / 9;
+    display: flex; align-items: center; justify-content: center;
   }
-  .studio-btn {
-    text-align: left; background: var(--panel); border: 1px solid var(--border);
-    border-radius: 11px; padding: 12px 15px; color: var(--text); cursor: pointer;
-    transition: all 0.18s ease;
+  .canvas-frame.split-mode {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 3px;
+    background: #08121c; aspect-ratio: auto;
   }
-  .studio-btn:hover { border-color: rgba(16, 217, 152, 0.6); transform: translateY(-1px); }
-  .studio-btn.active {
-    border-color: var(--emerald);
-    background: linear-gradient(135deg, rgba(16, 217, 152, 0.16), rgba(14, 27, 38, 0.96));
-    box-shadow: 0 0 0 1px rgba(16, 217, 152, 0.28), 0 8px 24px rgba(0, 0, 0, 0.32);
+  .canvas-frame img {
+    width: 100%; height: 100%; object-fit: cover; display: block;
   }
-  .studio-btn .st-kicker { font-size: 11px; font-weight: 800; color: var(--emerald); letter-spacing: 0.4px; }
-  .studio-btn .st-name { font-size: 14.5px; font-weight: 700; margin: 3px 0; }
-  .studio-btn .st-sub { font-size: 11.5px; color: var(--muted); }
+  .split-pane { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #03070c; }
+  .split-pane img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .split-lbl {
+    position: absolute; top: 9px; left: 9px;
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px;
+    background: rgba(5, 10, 16, 0.84); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .split-lbl.bad { color: #ff8597; border-color: rgba(255, 77, 103, 0.45); }
+  .split-lbl.good { color: var(--emerald); border-color: rgba(16, 217, 152, 0.45); }
 
-  .viewer-layout {
-    display: grid; grid-template-columns: 1fr 340px; gap: 14px; align-items: stretch;
+  /* Floating lightweight HUD on canvas */
+  .canvas-hud-tl {
+    position: absolute; top: 10px; left: 10px; z-index: 5;
+    font-size: 11.5px; font-weight: 700; color: #e9f9f6;
+    background: rgba(6, 12, 19, 0.80); backdrop-filter: blur(8px);
+    border: 1px solid rgba(16, 217, 152, 0.36);
+    padding: 4px 10px; border-radius: 999px;
+    pointer-events: none;
+  }
+  .canvas-hud-tr {
+    position: absolute; top: 10px; right: 10px; z-index: 5;
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+    pointer-events: none;
+  }
+  .hud-chip {
+    font-size: 11.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+    background: rgba(6, 12, 19, 0.82); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #eef7f8; padding: 4px 10px; border-radius: 999px;
+  }
+  .hud-chip.em { color: var(--emerald); border-color: rgba(16, 217, 152, 0.45); }
+  .hud-chip.warn { color: #fbbf24; border-color: rgba(245, 158, 11, 0.48); }
+  .hud-chip.crit { color: #ff8597; border-color: rgba(255, 77, 103, 0.55); }
+  .hud-chip.vio { color: #d8b4fe; border-color: rgba(192, 132, 252, 0.48); }
+
+  .canvas-hud-bl {
+    position: absolute; bottom: 9px; left: 10px; z-index: 5;
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 10.5px; font-weight: 600; color: #d5e8ec;
+    background: rgba(6, 12, 19, 0.76); backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.11);
+    padding: 3px 10px; border-radius: 999px; pointer-events: none;
+  }
+  .leg-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: middle; }
+
+  /* Playback bar */
+  .playbar {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(7, 14, 22, 0.65); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 12px;
+  }
+  .play-toggle {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    background: var(--emerald); color: #041510; border: none;
+    border-radius: 7px; padding: 6px 13px; font-size: 12px; font-weight: 800;
+    cursor: pointer; min-width: 78px; transition: opacity 0.14s;
+  }
+  .play-toggle:hover { opacity: 0.9; }
+  .playbar input[type="range"] {
+    flex: 1; accent-color: var(--emerald); height: 5px; cursor: pointer;
+  }
+  .frame-badge {
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 12px; font-weight: 700; color: var(--text-soft);
+    background: var(--surface-2); border: 1px solid var(--border);
+    padding: 3px 9px; border-radius: 6px; min-width: 82px; text-align: center;
+  }
+
+  /* ==================== RIGHT COLUMN: 3 DISTINCT CARDS ==================== */
+  .right-col {
+    display: flex; flex-direction: column; gap: 11px;
+  }
+
+  /* Card A: Core Diagnosis Dashboard (2x2 Visual KPIs) */
+  .diag-kpi-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .dk-tile {
+    background: var(--surface-2);
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: var(--radius-md);
+    padding: 9px 12px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    min-height: 82px;
+  }
+  .dk-label { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.2px; }
+  .dk-risk-pill {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    padding: 4px 11px; border-radius: 999px; font-size: 14px; font-weight: 900;
+    margin: 4px 0 2px;
+  }
+  .dk-risk-pill.normal { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 217, 152, 0.45); }
+  .dk-risk-pill.minor { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.45); }
+  .dk-risk-pill.major { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.48); }
+  .dk-risk-pill.critical { background: var(--danger-bg); color: #ff7c8f; border: 1px solid rgba(255, 77, 103, 0.58); box-shadow: 0 0 14px rgba(255, 77, 103, 0.22); }
+  .dk-sub { font-size: 11.2px; font-weight: 600; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Health SVG Ring */
+  .health-wrap {
+    display: flex; align-items: center; justify-content: flex-start; gap: 14px; margin-top: 2px;
+  }
+  .ring-svg { width: 54px; height: 54px; flex-shrink: 0; }
+  .ring-bg { fill: none; stroke: rgba(255, 255, 255, 0.09); stroke-width: 6.5; }
+  .ring-fg {
+    fill: none; stroke-width: 6.5; stroke-linecap: round;
+    transform: rotate(-90deg); transform-origin: 50% 50%;
+    transition: stroke-dashoffset 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .health-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+  .health-big { font-size: 24px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; }
+  .health-unit { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  /* Part Attribution Tile */
+  .part-badge {
+    display: inline-block; align-self: flex-start;
+    font-size: 13px; font-weight: 800; color: #f1fbfb;
+    background: rgba(16, 217, 152, 0.14); border: 1px solid rgba(16, 217, 152, 0.38);
+    padding: 4px 10px; border-radius: 7px; margin: 5px 0 4px;
+    max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .part-badge.none {
+    background: rgba(124, 151, 161, 0.14); border-color: rgba(124, 151, 161, 0.32); color: var(--text-soft);
+  }
+  .conf-bar-row { display: flex; align-items: center; gap: 7px; font-size: 11px; color: var(--muted); }
+  .conf-track { flex: 1; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+  .conf-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--emerald), var(--cyan)); }
+
+  /* Mode + Trend Tile */
+  .mode-pills-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 6px 0 4px; }
+  .trend-chip {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+  }
+  .trend-chip.up { background: var(--danger-bg); color: #ff8597; border: 1px solid rgba(255, 77, 103, 0.45); }
+  .trend-chip.flat { background: var(--amber-bg); color: #fbbf24; border: 1px solid rgba(245, 158, 11, 0.42); }
+  .trend-chip.down { background: var(--cyan-bg); color: var(--cyan); border: 1px solid rgba(56, 189, 248, 0.42); }
+  .trend-chip.ok { background: var(--emerald-bg); color: var(--emerald); border: 1px solid rgba(16, 217, 152, 0.40); }
+
+  /* Robot Reposition Banner */
+  .repo-strip {
+    margin-top: 10px; border-radius: 9px; padding: 9px 12px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    font-size: 12px; font-weight: 700;
+  }
+  .repo-strip.needed {
+    background: linear-gradient(90deg, rgba(56, 189, 248, 0.18), rgba(192, 132, 252, 0.14));
+    border: 1px solid rgba(56, 189, 248, 0.48); color: #e4f6ff;
+  }
+  .repo-strip.ok {
+    background: rgba(16, 217, 152, 0.08);
+    border: 1px solid rgba(16, 217, 152, 0.24); color: var(--emerald);
+    font-size: 11.5px; padding: 7px 11px;
+  }
+  .repo-nums { display: flex; gap: 6px; flex-wrap: wrap; }
+  .repo-tag {
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 11.5px; font-weight: 800; color: #ffffff;
+    background: rgba(5, 13, 22, 0.72); border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 2px 8px; border-radius: 6px;
+  }
+
+  /* Card B: 4-Algorithm Visual Comparison Bars */
+  .algo-list { display: flex; flex-direction: column; gap: 6px; }
+  .algo-row {
+    display: grid; grid-template-columns: 102px 86px 1fr 74px;
+    align-items: center; gap: 8px;
+    background: var(--surface-2); border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px; padding: 6px 10px;
+  }
+  .algo-row.ours {
+    background: linear-gradient(90deg, rgba(16, 217, 152, 0.14), rgba(18, 35, 50, 0.94));
+    border-color: rgba(16, 217, 152, 0.45);
+  }
+  .algo-name { font-size: 12px; font-weight: 800; color: var(--text); white-space: nowrap; }
+  .algo-row.ours .algo-name { color: var(--emerald); }
+  .verdict-lamp {
+    display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+    font-size: 10.8px; font-weight: 800; padding: 3px 7px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .lamp-pass { background: var(--emerald-bg); color: var(--emerald); }
+  .lamp-abs { background: var(--cyan-bg); color: var(--cyan); }
+  .lamp-warn { background: var(--amber-bg); color: #fbbf24; }
+  .lamp-fail { background: var(--danger-bg); color: #ff8597; }
+
+  .bar-cell { display: flex; flex-direction: column; gap: 3px; }
+  .bar-track {
+    width: 100%; height: 9px; border-radius: 999px;
+    background: rgba(255, 255, 255, 0.07); overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%; border-radius: 999px;
+    transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .bar-fill.zero { background: var(--emerald); width: 4% !important; }
+  .bar-fill.low { background: var(--cyan); }
+  .bar-fill.mid { background: var(--amber); }
+  .bar-fill.high { background: linear-gradient(90deg, #f59e0b, #ff4d67); }
+  .bar-sub { font-size: 10px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .algo-stat {
+    text-align: right; font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+  }
+
+  /* Card C: DeepSeek Brief + Export */
+  .brief-lines { display: flex; flex-direction: column; gap: 5px; margin-bottom: 9px; }
+  .brief-line {
+    display: flex; align-items: baseline; gap: 8px;
+    background: var(--surface-2); border-radius: 7px; padding: 5px 10px;
+    font-size: 11.8px; color: #dbecef;
+    border-left: 2.5px solid var(--cyan);
+  }
+  .brief-line.act { border-left-color: var(--amber); }
+  .brief-line.bot { border-left-color: var(--emerald); }
+  .bl-tag {
+    font-size: 10.5px; font-weight: 800; color: var(--cyan);
+    flex-shrink: 0; min-width: 30px;
+  }
+  .brief-line.act .bl-tag { color: var(--amber); }
+  .brief-line.bot .bl-tag { color: var(--emerald); }
+  .bl-text {
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1;
+  }
+
+  .action-row { display: grid; grid-template-columns: 1.45fr 0.78fr 0.78fr; gap: 8px; }
+  .btn-primary-soft {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(16, 217, 152, 0.18));
+    color: #f0fcff; border: 1px solid rgba(56, 189, 248, 0.50);
+    border-radius: 8px; padding: 8px 12px; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
+  }
+  .btn-primary-soft:hover { background: var(--cyan); color: #04141d; }
+  .btn-export {
+    background: var(--surface-2); color: var(--text);
+    border: 1px solid var(--border-strong); border-radius: 8px;
+    padding: 8px 10px; font-size: 12px; font-weight: 700; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+  }
+  .btn-export.md:hover { background: var(--emerald); color: #041510; border-color: var(--emerald); }
+  .btn-export.js:hover { background: var(--violet); color: #12061c; border-color: var(--violet); }
+
+  /* Compact Global KPI Strip (sits neatly under left canvas for flush symmetry) */
+  .global-strip {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
+  }
+  .g-kpi {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-md); padding: 9px 13px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .g-kpi-val { font-size: 20px; font-weight: 900; letter-spacing: -0.4px; font-variant-numeric: tabular-nums; }
+  .g-kpi-lbl { font-size: 11.2px; font-weight: 700; color: var(--text-soft); }
+  .g-kpi-sub { font-size: 10.2px; color: var(--muted); margin-top: 1px; }
+
+  /* ==================== TAB 2: FULL-WIDTH IMMERSIVE 3D VIEWER ==================== */
+  .viewer-shell {
+    max-width: 1840px; margin: 0 auto; padding: 12px 20px 18px;
   }
   .viewer-stage {
-    position: relative; border-radius: 13px; overflow: hidden;
-    border: 1px solid rgba(88, 166, 155, 0.34); background: #0a1420;
-    height: calc(100vh - 245px); min-height: 540px; max-height: 760px;
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45);
+    position: relative; width: 100%;
+    height: calc(100vh - 88px); min-height: 660px;
+    border-radius: 16px; overflow: hidden;
+    border: 1px solid var(--border-strong);
+    background: #07111c;
+    box-shadow: 0 22px 56px rgba(0, 0, 0, 0.52);
   }
   #threeMount { width: 100%; height: 100%; display: block; cursor: grab; }
   #threeMount:active { cursor: grabbing; }
 
-  .hud-top-left {
-    position: absolute; top: 12px; left: 12px; z-index: 10; pointer-events: none;
-    display: flex; flex-direction: column; gap: 6px;
+  /* Floating Top-Left: Studio Switcher + Compact Spec */
+  .v3d-tl {
+    position: absolute; top: 16px; left: 16px; z-index: 15;
+    display: flex; flex-direction: column; gap: 8px;
   }
-  .hud-badge {
-    background: rgba(7, 14, 22, 0.80); backdrop-filter: blur(8px);
-    border: 1px solid rgba(88, 166, 155, 0.36); border-radius: 8px;
-    padding: 6px 11px; font-size: 11.8px; color: var(--text);
+  .v3d-studio-bar {
+    display: inline-flex; gap: 4px; padding: 4px; border-radius: 12px;
+    background: rgba(7, 14, 22, 0.78); backdrop-filter: blur(12px);
+    border: 1px solid rgba(120, 180, 198, 0.30);
   }
-  .hud-badge strong { color: var(--emerald); }
-  .hud-stats {
-    display: flex; gap: 8px; flex-wrap: wrap;
-    font-family: "Consolas", "JetBrains Mono", monospace; font-size: 11px;
+  .st-pill {
+    background: transparent; color: var(--text-soft); border: none;
+    border-radius: 8px; padding: 7px 14px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
   }
-  .hud-stats span {
-    background: rgba(7, 14, 22, 0.78); backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 6px;
-    padding: 3px 8px; color: #cde8e5;
+  .st-pill:hover { color: #ffffff; background: rgba(255, 255, 255, 0.08); }
+  .st-pill.active {
+    background: var(--emerald); color: #041611;
+    box-shadow: 0 0 14px rgba(16, 217, 152, 0.32);
   }
-  .hud-top-right {
-    position: absolute; top: 12px; right: 12px; z-index: 10; pointer-events: none;
-    background: rgba(7, 14, 22, 0.78); backdrop-filter: blur(8px);
-    border: 1px solid rgba(255,255,255,0.14); border-radius: 8px;
-    padding: 6px 11px; font-size: 11.2px; color: #b7d2d7;
+  .v3d-spec-chip {
+    display: inline-flex; align-items: center; gap: 10px; align-self: flex-start;
+    background: rgba(7, 14, 22, 0.74); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 999px; padding: 4px 12px;
+    font-size: 11.5px; font-weight: 700; color: #d7ecee;
+    font-variant-numeric: tabular-nums;
   }
+  .v3d-spec-chip b { color: var(--emerald); }
 
-  .cam-toolbar {
-    position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
-    z-index: 12; display: flex; gap: 5px; flex-wrap: nowrap; justify-content: center;
-    padding: 5px 8px; border-radius: 10px;
-    background: rgba(7, 14, 22, 0.84); backdrop-filter: blur(10px);
-    border: 1px solid rgba(88, 166, 155, 0.38);
-    max-width: calc(100% - 20px); overflow-x: auto;
+  /* Floating Top-Right: Icon Controls */
+  .v3d-tr {
+    position: absolute; top: 16px; right: 16px; z-index: 15;
+    display: flex; gap: 7px; align-items: center;
   }
-  .cam-btn {
-    background: rgba(20, 35, 48, 0.92); color: #dceeee;
-    border: 1px solid rgba(88, 166, 155, 0.30); border-radius: 6px;
-    padding: 5px 9px; font-size: 11.4px; font-weight: 700; cursor: pointer;
-    transition: all 0.15s ease; white-space: nowrap; flex-shrink: 0;
+  .v3d-icon-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(7, 14, 22, 0.78); backdrop-filter: blur(12px);
+    color: #e7f4f5; border: 1px solid rgba(120, 180, 198, 0.30);
+    border-radius: 10px; padding: 8px 13px; font-size: 12px; font-weight: 800;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
   }
-  .cam-btn:hover { border-color: var(--emerald); color: #fff; background: rgba(16, 217, 152, 0.18); }
-  .cam-btn.active {
-    background: var(--emerald); color: #041510; border-color: var(--emerald);
+  .v3d-icon-btn:hover { border-color: var(--emerald); color: #fff; background: rgba(16, 217, 152, 0.20); }
+  .v3d-icon-btn.active { background: var(--emerald); color: #041510; border-color: var(--emerald); }
+  .v3d-icon-btn.night-on { background: rgba(192, 132, 252, 0.28); color: #f3e0ff; border-color: var(--violet); }
+
+  /* Floating Bottom-Center: Camera Presets */
+  .v3d-bc {
+    position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 15;
+    display: inline-flex; gap: 5px; padding: 5px; border-radius: 999px;
+    background: rgba(7, 14, 22, 0.80); backdrop-filter: blur(12px);
+    border: 1px solid rgba(120, 180, 198, 0.30);
   }
-  .cam-btn.night-on {
-    background: rgba(200, 100, 255, 0.25); color: #ecd2ff; border-color: var(--violet);
+  .cam-pill {
+    background: transparent; color: var(--text-soft); border: none;
+    border-radius: 999px; padding: 6px 14px; font-size: 12px; font-weight: 700;
+    cursor: pointer; transition: all 0.15s ease; white-space: nowrap;
   }
+  .cam-pill:hover { color: #ffffff; }
+  .cam-pill.active { background: var(--cyan); color: #04151e; }
+
+  /* Floating Bottom-Left: Minimal Controls & 2 Color Dots */
+  .v3d-bl {
+    position: absolute; bottom: 16px; left: 16px; z-index: 15;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+    background: rgba(7, 14, 22, 0.76); backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    border-radius: 999px; padding: 6px 14px;
+    font-size: 11.5px; font-weight: 600; color: #cfe3e7;
+    pointer-events: none;
+  }
+  .v3d-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; vertical-align: middle; }
 
   .loader-overlay {
-    position: absolute; inset: 0; z-index: 20;
-    background: rgba(6, 12, 19, 0.82); backdrop-filter: blur(6px);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 10px; transition: opacity 0.25s ease;
+    position: absolute; inset: 0; z-index: 25;
+    background: rgba(7, 13, 20, 0.84); backdrop-filter: blur(8px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    transition: opacity 0.22s ease;
   }
   .loader-overlay.hidden { opacity: 0; pointer-events: none; }
-  .loader-bar-bg {
-    width: 240px; height: 7px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden;
-  }
-  .loader-bar-fill {
-    height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald), var(--cyan));
-    transition: width 0.15s ease;
-  }
+  .loader-bar-bg { width: 220px; height: 6px; border-radius: 999px; background: rgba(255,255,255,0.12); overflow: hidden; }
+  .loader-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--emerald), var(--cyan)); transition: width 0.15s ease; }
 
-  .studio-side {
-    display: flex; flex-direction: column; gap: 10px;
-  }
-  .equip-list { list-style: none; display: flex; flex-direction: column; gap: 5px; margin-top: 5px; }
-  .equip-list li {
-    font-size: 11.7px; padding: 5px 9px; border-radius: 6px;
-    background: rgba(18, 32, 44, 0.72); border-left: 2.5px solid var(--emerald);
-    color: #d7eaeb; line-height: 1.38;
-  }
-  .discharge-callout {
-    background: linear-gradient(135deg, rgba(200, 100, 255, 0.14), rgba(56, 189, 248, 0.10));
-    border: 1px solid rgba(200, 100, 255, 0.38); border-radius: 8px;
-    padding: 9px 11px; font-size: 12.2px; margin-top: 8px;
-  }
-  .discharge-callout strong { color: #e2a8ff; display: block; margin-bottom: 2px; }
-
-  /* ===== Tab 3: Gallery & 1:1 Lightbox Styles ===== */
-  .gallery-intro {
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    margin-bottom: 14px; flex-wrap: wrap;
+  /* ==================== TAB 3: 2x3 VISUAL GALLERY ==================== */
+  .gallery-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
   }
   .gallery-grid {
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
   }
-  .gallery-card {
-    background: var(--panel); border: 1px solid var(--border);
-    border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
-    transition: border-color 0.16s ease, transform 0.16s ease;
+  .gal-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius-lg); overflow: hidden;
+    cursor: zoom-in; transition: all 0.18s ease;
+    display: flex; flex-direction: column;
   }
-  .gallery-card:hover { border-color: rgba(16, 217, 152, 0.6); transform: translateY(-2px); }
-  .gallery-thumb {
-    position: relative; background: #04080c; cursor: zoom-in; overflow: hidden;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
+  .gal-card:hover {
+    border-color: rgba(16, 217, 152, 0.58);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.36);
   }
-  .gallery-thumb img {
-    width: 100%; height: 320px; object-fit: contain; display: block;
-    background: #070d13; transition: transform 0.2s ease;
+  .gal-top-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 8px 12px; background: rgba(10, 19, 29, 0.92);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   }
-  .gallery-card:hover .gallery-thumb img { transform: scale(1.015); }
-  .zoom-pill {
-    position: absolute; bottom: 10px; right: 10px; font-size: 11px; font-weight: 700;
-    background: rgba(6, 13, 20, 0.88); color: var(--emerald);
-    border: 1px solid rgba(16, 217, 152, 0.45); border-radius: 6px; padding: 4px 9px;
+  .gal-thumb {
+    position: relative; height: 300px; background: #060c13;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 10px; overflow: hidden;
   }
-  .gallery-body { padding: 13px 16px; }
-  .gallery-tag { font-size: 11px; font-weight: 700; color: var(--cyan); margin-bottom: 3px; }
-  .gallery-title { font-size: 14.5px; font-weight: 700; margin-bottom: 5px; }
-  .gallery-desc { font-size: 12.2px; color: var(--muted); }
+  .gal-thumb img {
+    max-width: 100%; max-height: 100%; object-fit: contain; display: block;
+    transition: transform 0.22s ease;
+  }
+  .gal-card:hover .gal-thumb img { transform: scale(1.025); }
+  .gal-badge {
+    font-size: 11px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+    background: var(--cyan-bg);
+    border: 1px solid rgba(56, 189, 248, 0.40); color: var(--cyan);
+  }
+  .gal-zoom {
+    font-size: 11px; font-weight: 700; color: var(--emerald);
+  }
+  .gal-foot {
+    padding: 10px 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+    font-size: 13.5px; font-weight: 700; color: #eef7f8;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
 
-  .lightbox {
+  /* ==================== DRAWER & MODALS (ON-DEMAND DETAIL) ==================== */
+  .modal-backdrop {
     position: fixed; inset: 0; z-index: 200;
-    background: rgba(4, 8, 13, 0.95); backdrop-filter: blur(8px);
+    background: rgba(4, 9, 15, 0.82); backdrop-filter: blur(8px);
+    display: none; align-items: center; justify-content: center; padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  /* Right Slide-Over Drawer for Full Report */
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 210;
+    background: rgba(4, 9, 15, 0.72); backdrop-filter: blur(6px);
+    display: none; justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer-panel {
+    width: min(720px, 95vw); height: 100%;
+    background: #0c1622; border-left: 1px solid var(--border-strong);
+    display: flex; flex-direction: column;
+    box-shadow: -20px 0 60px rgba(0, 0, 0, 0.6);
+  }
+  .drawer-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px 20px; border-bottom: 1px solid var(--border);
+    background: rgba(9, 17, 26, 0.96);
+  }
+  .drawer-body {
+    flex: 1; overflow-y: auto; padding: 18px 20px 28px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .d-sec-title {
+    font-size: 12.5px; font-weight: 800; color: var(--cyan);
+    margin-bottom: 7px; display: flex; align-items: center; gap: 7px;
+  }
+  .d-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .d-list li {
+    font-size: 12.5px; color: #d8ecee; background: var(--surface-2);
+    border-left: 3px solid var(--emerald); border-radius: 6px; padding: 8px 11px;
+  }
+  .d-list.act li { border-left-color: var(--amber); }
+  .d-code-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .d-code-card {
+    background: rgba(7, 14, 22, 0.72); border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 11px;
+  }
+  .d-code-card label { display: block; font-size: 10.8px; color: var(--muted); margin-bottom: 3px; }
+  .d-code-card code {
+    font-family: "Consolas", "JetBrains Mono", monospace;
+    font-size: 12px; color: #c7f9ea; font-weight: 700;
+  }
+  .d-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  .d-table th, .d-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,0.07); text-align: left; }
+  .d-table th { color: var(--muted); font-size: 11px; }
+  .d-table .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .close-btn {
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 8px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .close-btn:hover { border-color: var(--emerald); color: var(--emerald); }
+
+  /* Generic Center Modal (Sim2Real & Video Guide) */
+  .center-modal {
+    width: min(1040px, 94vw); max-height: 90vh;
+    background: #0c1622; border: 1px solid var(--border-strong);
+    border-radius: 16px; overflow: hidden;
+    display: flex; flex-direction: column;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.68);
+  }
+  .center-modal-body { padding: 18px 20px; overflow-y: auto; }
+  .modal-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+
+  /* Fullscreen Lightbox */
+  .lightbox {
+    position: fixed; inset: 0; z-index: 250;
+    background: rgba(4, 8, 13, 0.96); backdrop-filter: blur(10px);
     display: none; flex-direction: column;
   }
   .lightbox.open { display: flex; }
   .lb-bar {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     padding: 12px 20px; border-bottom: 1px solid var(--border);
-    background: rgba(8, 15, 22, 0.96); gap: 12px; flex-wrap: wrap;
+    background: rgba(8, 15, 22, 0.96); flex-wrap: wrap;
   }
   .lb-controls { display: flex; gap: 8px; align-items: center; }
   .lb-btn {
-    background: var(--panel-alt); color: var(--text); border: 1px solid var(--border);
-    border-radius: 6px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong);
+    border-radius: 7px; padding: 6px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
   }
   .lb-btn:hover { border-color: var(--emerald); color: var(--emerald); }
   .lb-btn.active { background: var(--emerald); color: #041510; border-color: var(--emerald); }
   .lb-stage {
-    flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center;
-    padding: 18px;
+    flex: 1; overflow: auto; display: flex; align-items: center; justify-content: center; padding: 18px;
   }
   .lb-stage.native-1to1 { align-items: flex-start; justify-content: flex-start; }
-  .lb-stage img {
-    max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px;
-    box-shadow: 0 12px 48px rgba(0,0,0,0.65); cursor: zoom-in;
-  }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; cursor: zoom-in; }
   .lb-stage.native-1to1 img { max-width: none; max-height: none; cursor: zoom-out; }
 
-  @media (max-width: 1200px) {
-    .main-grid, .diag-grid, .sim2real-grid, .viewer-layout, .gallery-grid { grid-template-columns: 1fr; }
-    .kpi-grid, .scenario-bar, .studio-selector { grid-template-columns: repeat(2, 1fr); }
+  /* Responsive */
+  @media (max-width: 1360px) {
+    .sc-groups-row { grid-template-columns: 1fr 1fr; }
+    .workspace-grid { grid-template-columns: 1fr; }
+    .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
-  @media (max-width: 720px) {
-    .kpi-grid, .scenario-bar, .studio-selector { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .topbar { grid-template-columns: 1fr; height: auto; padding: 10px 14px; gap: 8px; }
+    .topbar-right { justify-content: flex-start; }
+    .sc-groups-row, .sc-cards-a, .global-strip, .gallery-grid, .modal-grid-2 { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
 
-<header class="site-header">
+<!-- ==================== TOP NAVIGATION ==================== -->
+<header class="topbar">
   <div class="brand">
-    <div class="brand-dot"></div>
-    <div>
-      <h1>SubstationUV-3D Ultra × PhysAttrib v3</h1>
-      <span>双光弱放电智能诊断 · 三座 3D 变电站数字孪生实景 · 科学验证图板统一交互平台</span>
-    </div>
+    <div class="brand-mark"></div>
+    <span class="brand-name">SubstationUV-3D</span>
+    <span class="brand-ver">PhysAttrib v3</span>
   </div>
 
   <nav class="main-nav" role="tablist">
     <button class="nav-tab active" data-tab="demo" id="navDemo">
-      🔬 双光智能诊断原型 <span class="tab-badge">12 场景</span>
+      <span class="nav-num">1</span> 双光诊断
     </button>
     <button class="nav-tab" data-tab="3d" id="nav3d">
-      🧊 3D 变电站 360° 漫游 <span class="tab-badge">A/B/C 片场</span>
+      <span class="nav-num">2</span> 3D 漫游
     </button>
     <button class="nav-tab" data-tab="gallery" id="navGallery">
-      📊 科学验证与三光画廊 <span class="tab-badge">6 图板</span>
+      <span class="nav-num">3</span> 验证画廊
     </button>
   </nav>
 
-  <div class="badge-row">
-    <span class="pill">Hero 100% 归因 · 0% 反光误报</span>
-    <span class="pill uv">I_eq 跨距极差 0.8%</span>
-    <span class="pill cyan">零 CDN · 全自托管</span>
+  <div class="topbar-right">
+    <button class="guide-btn" id="btnOpenVideoGuide" title="观看网站操作演示视频">▶ 操作指南</button>
+    <span class="status-pill">纯静态 · 零依赖</span>
   </div>
 </header>
 
-<!-- ==================== TAB 1: 双光弱放电智能诊断原型 ==================== -->
+<!-- ==================== TAB 1: 双光诊断大屏 ==================== -->
 <section class="tab-panel active" id="panel-demo">
-  <div class="container">
-    <div class="kpi-grid" id="kpiGrid"></div>
+  <div class="page-wrap">
 
-    <div class="sc-group-label">一、1080p 旗舰物理对抗场景（片场 A · 220 kV 常规主变站：遮挡归因 · 18m 极暗弱 · 纯烈日反光 · 夜间邻近重叠）</div>
-    <div class="scenario-bar" id="scenarioBarHero"></div>
-    <div id="modeBarWrap"></div>
-    <div id="studioBarWrap"></div>
+    <!-- MODULE 1: 场景选择区 -->
+    <div class="module-box scenario-module" id="moduleScenario">
+      <div class="mod-head" style="margin-bottom:9px;">
+        <div class="mod-title"><span class="mod-bar"></span>场景选择区</div>
+        <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+          <span class="mini-pill emerald">12 组多帧序列</span>
+          <span class="mini-pill cyan">点击即切</span>
+        </div>
+      </div>
+      <div class="sc-groups-row" id="scenarioGroupsRow"></div>
+    </div>
 
-    <div class="main-grid">
-      <div class="card">
-        <div class="card-head">
-          <div class="card-title" id="stageTitle">实时双光多帧对比回放</div>
-          <div class="tab-row" id="viewTabs">
-            <button class="tab-btn active" data-view="compare">传统 2D 框 vs PhysAttrib v3</button>
-            <button class="tab-btn" data-view="uv">240–380nm 模拟紫外通道</button>
-            <button class="tab-btn" data-view="depth">3D 相对深度场（遮挡依据）</button>
-            <button class="tab-btn" data-view="gt">物理真值（绿=电晕/电弧 · 红=反光）</button>
-            <button class="jump-3d-btn" id="btnJumpCurrentStudio3D" title="在 3D 实景漫游中打开当前场景所属变电站">🧊 3D 查看本片场</button>
+    <!-- MAIN SPLIT: LEFT VISUAL STAGE (>=60%) + RIGHT 3 INDEPENDENT CARDS -->
+    <div class="workspace-grid">
+
+      <!-- LEFT COLUMN: VISUAL STAGE + COMPACT 4-KPI GLOBAL BENCHMARK BAR -->
+      <div class="left-col">
+        <!-- MODULE 2: 影像播放舞台 -->
+        <div class="module-box stage-module" id="moduleStage">
+          <div class="mod-head" style="margin-bottom:0;">
+            <div class="mod-title">
+              <span class="mod-bar cyan"></span>
+              <span id="stageSceneLabel">套管半遮挡弱电晕</span>
+            </div>
+            <div class="stage-tools">
+              <div class="view-pills" id="viewPills">
+                <button class="v-pill active" data-view="phys">双光融合</button>
+                <button class="v-pill" data-view="base">自然光 RGB</button>
+                <button class="v-pill" data-view="uv">紫外 UV</button>
+                <button class="v-pill" data-view="depth">部件掩码</button>
+              </div>
+              <button class="ghost-btn" id="btnSplitToggle" title="左右并排对比 2D 框 vs PhysAttrib v3">⇄ 对比 2D</button>
+              <button class="ghost-btn" id="btnGtPeek" title="查看光追物理真值">◎ 真值</button>
+              <button class="ghost-btn" id="btnJump3D" title="进入当前场景的 3D 变电站实景">🧊 3D</button>
+            </div>
+          </div>
+
+          <div class="canvas-frame" id="canvasStage"></div>
+
+          <div class="playbar">
+            <button class="play-toggle" id="playBtn">⏸ 暂停</button>
+            <input type="range" id="frameSlider" min="0" max="11" value="0" />
+            <span class="frame-badge" id="frameBadge">F01 / 12</span>
           </div>
         </div>
 
-        <div class="compare-grid" id="viewportWrap"></div>
-
-        <div class="controls">
-          <button class="play-btn" id="playBtn">暂停回放</button>
-          <input type="range" id="frameSlider" min="0" max="11" value="0" />
-          <div class="frame-readout" id="frameReadout">Frame 1 / 12 (30 fps)</div>
-        </div>
-
-        <div class="legend">
-          <span><i style="background:#10d998"></i>绿框+箭头：PhysAttrib v3 3D视差反投影并确认局部电晕</span>
-          <span><i style="background:#ffb020"></i>黄叉 ×：100Hz调制+RGB镜面+刚体锁定联合剔除烈日反光</span>
-          <span><i style="background:#ff4f64"></i>红框/红标：污闪恶化高危告警 / 左侧传统 2D 框法误指刷屏</span>
-          <span><i style="background:#38bdf8"></i>蓝圈：Mondrian Split Conformal 置信拒识（触发机器狗换位复拍）</span>
-        </div>
+        <!-- COMPACT GLOBAL METRICS BAR (4 CLEAN BIG NUMBERS FLUSH WITH RIGHT COL) -->
+        <div class="global-strip" id="globalKpiStrip"></div>
       </div>
 
-      <div style="display:flex; flex-direction:column; gap:12px;">
-        <div class="card">
-          <div class="card-head"><div class="card-title">PhysAttrib v3 物理几何 + 辐射反演遥测</div></div>
-          <div id="mathTelemetry"></div>
+      <!-- RIGHT COLUMN: 3 CLEAR INDEPENDENT MODULES -->
+      <div class="right-col">
+
+        <!-- MODULE 3: 核心诊断仪表区 -->
+        <div class="module-box" id="moduleDiagKpi">
+          <div class="mod-head">
+            <div class="mod-title"><span class="mod-bar violet" id="diagAccentBar"></span>核心诊断仪表</div>
+            <span class="mini-pill" id="diagSeqPill">seq_0001</span>
+          </div>
+          <div class="diag-kpi-grid" id="diagKpiGrid"></div>
+          <div id="repoBannerWrap"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><div class="card-title">当前场景 4 算法实测对比</div></div>
-          <table>
-            <thead>
-              <tr>
-                <th>算法路线</th>
-                <th class="num">真放电</th>
-                <th class="num">反光误报</th>
-                <th class="num">未匹配误报</th>
-                <th class="num">耗时(ms)</th>
-              </tr>
-            </thead>
-            <tbody id="seqTableBody"></tbody>
-          </table>
+        <!-- MODULE 4: 四算法可视化对比区 -->
+        <div class="module-box" id="moduleAlgoCompare">
+          <div class="mod-head">
+            <div class="mod-title"><span class="mod-bar amber"></span>四算法可视化对比</div>
+            <span class="mini-pill">灯=归因 · 条=误报数</span>
+          </div>
+          <div class="algo-list" id="algoCompareList"></div>
         </div>
 
-        <div class="card">
-          <div class="card-head"><div class="card-title">候选光斑物理判决明细（I_eq × 100Hz R² × 锁定）</div></div>
-          <table>
-            <thead>
-              <tr>
-                <th>判决</th>
-                <th>归属零件</th>
-                <th class="num">I_eq</th>
-                <th class="num">R²</th>
-                <th class="num">r_lock</th>
-                <th class="num">置信度</th>
-              </tr>
-            </thead>
-            <tbody id="candTableBody"></tbody>
-          </table>
+        <!-- MODULE 5: DeepSeek 检修简卡 + 导出 -->
+        <div class="module-box" id="moduleDeepSeek">
+          <div class="mod-head">
+            <div class="mod-title"><span class="mod-bar cyan"></span>DeepSeek 检修简卡</div>
+            <span class="mini-pill cyan">V4.1-Flash</span>
+          </div>
+          <div class="brief-lines" id="briefLines"></div>
+          <div class="action-row">
+            <button class="btn-primary-soft" id="btnOpenReport">📄 展开完整诊断单</button>
+            <button class="btn-export md" id="btnExportMd">⬇ .md</button>
+            <button class="btn-export js" id="btnExportJson">⬇ .json</button>
+          </div>
         </div>
+
       </div>
     </div>
 
-    <div class="diag-panel" id="diagnosisPanel"></div>
-    <div class="sim2real-grid" id="sim2realSection"></div>
   </div>
 </section>
 
-<!-- ==================== TAB 2: 三座 3D 变电站 360° 数字孪生实景漫游 ==================== -->
+<!-- ==================== TAB 2: 3D 变电站 360° 漫游 ==================== -->
 <section class="tab-panel" id="panel-3d">
-  <div class="container">
-    <div class="studio-selector" id="studioSelector">
-      <button class="studio-btn active" data-studio="studio_A_220kv">
-        <div class="st-kicker">STUDIO A · 220 kV 常规主变站</div>
-        <div class="st-name">220 kV 室外主变压器 + 玻璃绝缘子片场</div>
-        <div class="st-sub">主变三相瓷套管 · 前景半遮挡玻璃串 · 套管紫外电晕羽流</div>
-      </button>
-      <button class="studio-btn" data-studio="studio_B_500kv">
-        <div class="st-kicker">STUDIO B · 500 kV 密集开关场</div>
-        <div class="st-name">500 kV 超高双跨龙门架 + 双母线开关场</div>
-        <div class="st-sub">V 串绝缘子 · T 型 SF6 断路器 · 支柱绝缘子沿面爬电电弧</div>
-      </button>
-      <button class="studio-btn" data-studio="studio_C_gis">
-        <div class="st-kicker">STUDIO C · 紧凑型 GIS 户外区</div>
-        <div class="st-name">GIS 波纹金属厂房 + 倾斜户外套管区</div>
-        <div class="st-sub">国网青绿女儿墙 · SF6 压力母线筒 · GIS 套管污闪爬电电弧</div>
-      </button>
-    </div>
+  <div class="viewer-shell">
+    <div class="viewer-stage">
+      <div id="threeMount"></div>
 
-    <div class="viewer-layout">
-      <div class="viewer-stage">
-        <div id="threeMount"></div>
-
-        <div class="hud-top-left">
-          <div class="hud-badge"><strong id="hudStudioName">片场 A · 220 kV 主变站</strong> · PBR 物理材质 + RoomEnvironment 环境光</div>
-          <div class="hud-stats">
-            <span id="hudTris">三角面数: 加载中...</span>
-            <span id="hudSize">GLB: —</span>
-            <span id="hudFps">FPS: —</span>
-          </div>
+      <!-- Floating Top-Left: Studio A / B / C -->
+      <div class="v3d-tl">
+        <div class="v3d-studio-bar" id="studioBar3D">
+          <button class="st-pill active" data-studio="studio_A_220kv">片场 A · 220kV</button>
+          <button class="st-pill" data-studio="studio_B_500kv">片场 B · 500kV</button>
+          <button class="st-pill" data-studio="studio_C_gis">片场 C · GIS</button>
         </div>
-
-        <div class="hud-top-right">鼠标左键 360° 旋转 · 滚轮缩放 · 右键平移</div>
-
-        <div class="cam-toolbar">
-          <button class="cam-btn active" data-preset="patrol" id="camPatrol">🤖 机器狗仰拍巡检</button>
-          <button class="cam-btn" data-preset="overview" id="camOverview">🦅 鸟瞰全景</button>
-          <button class="cam-btn" data-preset="closeup" id="camCloseup">🔍 核心设备特写</button>
-          <button class="cam-btn" id="btnAutoRotate">🔄 自动缓慢环绕</button>
-          <button class="cam-btn" id="btnResetView">↺ 重置视角</button>
-          <button class="cam-btn" id="btnLighting">🌙 夜间高杆灯视角</button>
-        </div>
-
-        <div class="loader-overlay" id="loaderOverlay">
-          <div style="font-size:14px;font-weight:700;color:var(--emerald);" id="loaderText">正在加载 3D 变电站模型...</div>
-          <div class="loader-bar-bg"><div class="loader-bar-fill" id="loaderBar"></div></div>
-          <div style="font-size:11.5px;color:var(--muted);">Blender 4.2 CAD 几何 · 自托管 Three.js 本地渲染引擎</div>
+        <div class="v3d-spec-chip">
+          <b id="hudStudioName">220 kV 主变站</b>
+          <span id="hudDischargeTag">套管局部电晕</span>
+          <span id="hudFps">60 FPS</span>
         </div>
       </div>
 
-      <aside class="studio-side">
-        <div class="card">
-          <div class="card-head" style="margin-bottom:6px;">
-            <div class="card-title" id="sideTitle">片场 A：220 kV 常规室外主变站</div>
-          </div>
-          <div style="font-size:11.5px;color:var(--cyan);font-weight:700;margin-bottom:6px;" id="sideVoltage">220 kV 常规露天主变间隔</div>
-          <p style="font-size:12.3px;color:#c3dbdd;" id="sideSummary"></p>
-          <div class="discharge-callout">
-            <strong>⚡ 当前 3D 片场内建物理放电现象</strong>
-            <span id="sideDischarge"></span>
-          </div>
-        </div>
+      <!-- Floating Top-Right: Day/Night + Rotate + Reset -->
+      <div class="v3d-tr">
+        <button class="v3d-icon-btn" id="btnLighting">🌙 夜间高杆灯</button>
+        <button class="v3d-icon-btn" id="btnAutoRotate">🔄 自动环绕</button>
+        <button class="v3d-icon-btn" id="btnResetView">↺ 重置视角</button>
+      </div>
 
-        <div class="card" style="flex:1;">
-          <div class="card-head" style="margin-bottom:6px;">
-            <div class="card-title">片场核心 CAD 建模设备清单（零悬空接地）</div>
-          </div>
-          <ul class="equip-list" id="sideEquipList"></ul>
-        </div>
-      </aside>
+      <!-- Floating Bottom-Center: Quick Camera Views -->
+      <div class="v3d-bc">
+        <button class="cam-pill active" data-preset="patrol">🤖 巡检仰拍</button>
+        <button class="cam-pill" data-preset="overview">🦅 鸟瞰全景</button>
+        <button class="cam-pill" data-preset="closeup">🔍 放电特写</button>
+      </div>
+
+      <!-- Floating Bottom-Left: Minimal Controls + 2 Color Dots -->
+      <div class="v3d-bl">
+        <span>🖱 左键旋转 · 滚轮缩放 · 右键平移</span>
+        <span><i class="v3d-dot" style="background:#c084fc;box-shadow:0 0 8px #c084fc;"></i>紫外电晕/电弧</span>
+        <span><i class="v3d-dot" style="background:#38bdf8;"></i>高压绝缘设备</span>
+      </div>
+
+      <div class="loader-overlay" id="loaderOverlay">
+        <div style="font-size:13.5px;font-weight:800;color:var(--emerald);" id="loaderText">加载 3D 变电站模型...</div>
+        <div class="loader-bar-bg"><div class="loader-bar-fill" id="loaderBar"></div></div>
+      </div>
     </div>
   </div>
 </section>
 
-<!-- ==================== TAB 3: 科学验证与三光对比画廊 ==================== -->
+<!-- ==================== TAB 3: 科学验证 2x3 画廊 ==================== -->
 <section class="tab-panel" id="panel-gallery">
-  <div class="container">
-    <div class="gallery-intro">
-      <div>
-        <h2 style="font-size:17px;font-weight:800;">科学验证与三光物理成像核验图板（点击任意大图 1:1 放大检验）</h2>
-        <p style="font-size:12.5px;color:var(--muted);margin-top:2px;">完整收录三座 3D 光追片场全景、自然光/紫外/红外三光同场景分工、2,910 张真实公开数据集重叠核验，以及 UVInsDet 真机 220 kV 5× 局部脉动与半实物对比证据。</p>
+  <div class="page-wrap">
+    <div class="gallery-top">
+      <div class="mod-title" style="font-size:15px;">
+        <span class="mod-bar cyan"></span>科学验证与三光对比画廊
       </div>
-      <div class="badge-row">
-        <span class="pill">Blender Cycles OptiX 72 组高清序列</span>
-        <span class="pill cyan">2,910 张公开实拍图核验</span>
-        <span class="pill uv">UVInsDet 30/30 真机闭环</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="mini-pill emerald">72 组 Cycles 光追</span>
+        <span class="mini-pill cyan">2,910 张公开实拍</span>
+        <span class="mini-pill violet">30/30 真机闭环</span>
       </div>
     </div>
-
     <div class="gallery-grid" id="galleryGrid"></div>
   </div>
 </section>
 
-<!-- Fullscreen 1:1 Lightbox -->
+<!-- ==================== FULL REPORT SLIDE-OVER DRAWER ==================== -->
+<div class="drawer-backdrop" id="reportDrawer">
+  <div class="drawer-panel">
+    <div class="drawer-head">
+      <div class="mod-title"><span class="mod-bar cyan"></span><span id="drawerTitle">完整物理诊断单</span></div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button class="btn-export md" id="drawerExportMd" style="padding:5px 11px;">⬇ .md</button>
+        <button class="btn-export js" id="drawerExportJson" style="padding:5px 11px;">⬇ .json</button>
+        <button class="close-btn" id="drawerClose">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </div>
+</div>
+
+<!-- ==================== SIM2REAL BENCHMARK MODAL ==================== -->
+<div class="modal-backdrop" id="sim2realModal">
+  <div class="center-modal">
+    <div class="drawer-head">
+      <div class="mod-title"><span class="mod-bar amber"></span>真机 Sim2Real 与跨站泛化核验</div>
+      <button class="close-btn" id="sim2realClose">✕ 关闭</button>
+    </div>
+    <div class="center-modal-body" id="sim2realModalBody"></div>
+  </div>
+</div>
+
+<!-- ==================== VIDEO WALKTHROUGH GUIDE MODAL ==================== -->
+<div class="modal-backdrop" id="videoGuideModal">
+  <div class="center-modal" style="width:min(1080px,95vw);">
+    <div class="drawer-head">
+      <div class="mod-title"><span class="mod-bar cyan"></span>网站使用可视化操作指南（1分38秒）</div>
+      <button class="close-btn" id="videoGuideClose">✕ 关闭</button>
+    </div>
+    <div class="center-modal-body" style="padding:14px;background:#04080d;">
+      <video id="walkthroughVideo" controls preload="metadata" playsinline
+        poster="./media/walkthrough_poster.jpg"
+        src="./media/walkthrough.mp4"
+        style="width:100%;aspect-ratio:16/9;max-height:74vh;border-radius:10px;background:#000;display:block;"></video>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== FULLSCREEN 1:1 LIGHTBOX ==================== -->
 <div class="lightbox" id="lightbox">
   <div class="lb-bar">
     <div>
@@ -686,12 +1059,12 @@
     <div class="lb-controls">
       <button class="lb-btn" id="lbPrev">← 上一张</button>
       <button class="lb-btn" id="lbNext">下一张 →</button>
-      <button class="lb-btn" id="lbToggleZoom">🔍 1:1 原始像素</button>
-      <button class="lb-btn" id="lbClose">✕ 关闭 (Esc)</button>
+      <button class="lb-btn" id="lbToggleZoom">🔍 1:1 原图</button>
+      <button class="lb-btn" id="lbClose">✕ 关闭</button>
     </div>
   </div>
   <div class="lb-stage" id="lbStage">
-    <img id="lbImg" src="" alt="Gallery Zoom" />
+    <img id="lbImg" src="" alt="Gallery Preview" />
   </div>
 </div>
 
@@ -700,7 +1073,7 @@
 import { Substation3DViewer } from './viewer3d.js';
 
 // =========================================================================
-// 1. Unified 3-Tab Router (Hash-synced: #demo / #3d / #gallery)
+// 1. Router (#demo / #3d / #gallery)
 // =========================================================================
 let activeTab = 'demo';
 let viewer3d = null;
@@ -708,25 +1081,15 @@ let demoPlaying = true;
 
 function getTabFromHash() {
   const h = (window.location.hash || '').replace('#', '').toLowerCase();
-  if (h === '3d' || h === 'gallery' || h === 'demo') return h;
-  return 'demo';
+  return ['demo', '3d', 'gallery'].includes(h) ? h : 'demo';
 }
 
 async function switchTab(tabName, pushHash = true) {
   if (!['demo', '3d', 'gallery'].includes(tabName)) tabName = 'demo';
   activeTab = tabName;
-
-  document.querySelectorAll('.nav-tab').forEach(b => {
-    b.classList.toggle('active', b.dataset.tab === tabName);
-  });
-  document.querySelectorAll('.tab-panel').forEach(p => {
-    p.classList.toggle('active', p.id === `panel-${tabName}`);
-  });
-
-  if (pushHash && window.location.hash !== `#${tabName}`) {
-    history.replaceState(null, '', `#${tabName}`);
-  }
-
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', p.id === `panel-${tabName}`));
+  if (pushHash && window.location.hash !== `#${tabName}`) history.replaceState(null, '', `#${tabName}`);
   if (tabName === '3d') {
     await ensureViewer3D();
     viewer3d.setActive(true);
@@ -741,587 +1104,711 @@ document.querySelectorAll('.nav-tab').forEach(btn => {
 window.addEventListener('hashchange', () => switchTab(getTabFromHash(), false));
 
 // =========================================================================
-// 2. TAB 1: Native Fusion of 12-Scenario Dual-Spectrum Diagnosis Prototype
+// 2. Concise Labels & Data Helpers (Low-Text, High-Clarity)
 // =========================================================================
 const DATA = window.DEMO_DATA;
 let curIdx = 0;
 let curFrame = 0;
-let curView = 'compare';
+let curView = 'phys'; // 'phys' | 'base' | 'uv' | 'depth' | 'compare' | 'gt'
 
-function resolveDemoImg(relPath) {
+const SC_META = {
+  seq_0001: { name: '套管半遮挡', badge: '遮挡41%', sev: 'occluded', studio: 'A' },
+  seq_0002: { name: '18m 暗弱电晕', badge: '预警', sev: 'minor', studio: 'A' },
+  seq_0003: { name: '烈日纯反光', badge: '正常', sev: 'normal', studio: 'A' },
+  seq_0004: { name: '夜间重叠', badge: '遮挡23%', sev: 'minor', studio: 'A' },
+  seq_0029: { name: '沿面爬电弧', badge: '严重', sev: 'major', studio: 'A' },
+  seq_0030: { name: '白天污闪', badge: '危急', sev: 'critical', studio: 'A' },
+  seq_0031: { name: '瞬态自熄', badge: '消退', sev: 'major', studio: 'A' },
+  seq_0032: { name: '夜间污闪', badge: '危急', sev: 'critical', studio: 'A' },
+  seq_0101: { name: '断路器遮挡', badge: '遮挡83%', sev: 'occluded', studio: 'B' },
+  seq_0104: { name: '500kV 污闪', badge: '危急', sev: 'critical', studio: 'B' },
+  seq_0201: { name: 'GIS 逆光遮挡', badge: '遮挡51%', sev: 'occluded', studio: 'C' },
+  seq_0205: { name: 'GIS 套管污闪', badge: '危急', sev: 'critical', studio: 'C' }
+};
+
+const PART_ZH = {
+  '#2 Bushing_Mid_Host': '#2 主变中相套管',
+  '#1 Busbar_Far_Host': '#1 远端母线金具',
+  '#2 Insulator_Rear_Host': '#2 后景绝缘子串',
+  '#2 Insulator_Arc_Host': '#2 220kV 绝缘子串',
+  '#4 SF6Breaker500kV_Mid': '#4 SF6 断路器',
+  '#1 PostInsulator500kV_Front': '#1 500kV 支柱绝缘子',
+  '#1 CableTermination_Ph2': '#1 电缆终端 (B相)',
+  '#2 GISBushing_Phase2': '#2 GIS 套管 (B相)'
+};
+
+const MODE_ZH = {
+  solar_glint: { label: '反光剔除', cls: 'emerald' },
+  corona: { label: '局部电晕', cls: 'cyan' },
+  surface_arc: { label: '沿面电弧', cls: 'amber' },
+  flashover_risk: { label: '污闪前兆', cls: 'danger' }
+};
+
+const TREND_ZH = {
+  escalating: { label: '↗ 加速恶化', cls: 'up' },
+  steady: { label: '→ 持续稳态', cls: 'flat' },
+  extinguishing: { label: '↘ 趋于熄灭', cls: 'down' },
+  none: { label: '✓ 无放电', cls: 'ok' }
+};
+
+function resolveImg(relPath) {
   if (!relPath) return '';
   if (relPath.startsWith('http') || relPath.startsWith('./demo/')) return relPath;
   return `./demo/${relPath}`;
 }
 
-function inferStudioKeyForScenario(s) {
+function inferStudioKey(s) {
   const sid = (s && s.seq_id) || '';
   if (sid.startsWith('seq_01')) return 'studio_B_500kv';
   if (sid.startsWith('seq_02')) return 'studio_C_gis';
   return 'studio_A_220kv';
 }
 
-function initDemoTab() {
-  if (!DATA) {
-    document.getElementById('panel-demo').innerHTML = "<p style='padding:40px;color:#fff'>未加载到 demo/demo_data.js</p>";
-    return;
+function fmtPart(raw) {
+  if (!raw) return '无真放电';
+  return PART_ZH[raw] || raw;
+}
+
+// =========================================================================
+// 3. TAB 1 Renderers
+// =========================================================================
+function renderScenarioGroups() {
+  const groups = { A: [], B: [], C: [] };
+  DATA.scenarios.forEach((s, i) => {
+    const m = SC_META[s.seq_id] || { name: s.seq_id, badge: '场景', sev: 'minor', studio: 'A' };
+    const btnHtml = `
+      <button class="sc-chip ${i === curIdx ? 'active' : ''}" data-idx="${i}" title="${s.title}">
+        <span class="sc-chip-left">
+          <span class="sev-dot ${m.sev}"></span>
+          <span class="sc-chip-name">${m.name}</span>
+        </span>
+        <span class="sc-chip-badge ${m.sev}">${m.badge}</span>
+      </button>`;
+    groups[m.studio].push(btnHtml);
+  });
+
+  const s2rAll = (DATA.sim2real && DATA.sim2real.aggregate_all) || {};
+  const s2rP = (s2rAll.PhysAttrib && s2rAll.PhysAttrib.counts) || { correct_part: 30, true: 30, glint_false_positive: 0, glint: 15 };
+
+  document.getElementById('scenarioGroupsRow').innerHTML = `
+    <div class="sc-group">
+      <div class="sc-group-head">
+        <span class="sc-group-tag"><i class="g-dot a"></i>片场 A · 220kV 主变站</span>
+        <span style="color:var(--muted);">8 场景</span>
+      </div>
+      <div class="sc-cards-a">${groups.A.join('')}</div>
+    </div>
+    <div class="sc-group">
+      <div class="sc-group-head">
+        <span class="sc-group-tag"><i class="g-dot b"></i>片场 B · 500kV</span>
+        <span style="color:var(--muted);">2 场景</span>
+      </div>
+      <div class="sc-cards-stack">${groups.B.join('')}</div>
+    </div>
+    <div class="sc-group">
+      <div class="sc-group-head">
+        <span class="sc-group-tag"><i class="g-dot c"></i>片场 C · GIS</span>
+        <span style="color:var(--muted);">2 场景</span>
+      </div>
+      <div class="sc-cards-stack">${groups.C.join('')}</div>
+    </div>
+    <div class="sc-group">
+      <div class="sc-group-head">
+        <span class="sc-group-tag"><i class="g-dot r"></i>真机 Sim2Real</span>
+        <span style="color:var(--amber);">220kV</span>
+      </div>
+      <button class="sim2real-tile" id="btnOpenSim2Real">
+        <div class="s2r-big">${s2rP.correct_part}/${s2rP.true}</div>
+        <div class="s2r-row"><span>真机归因 100%</span><span style="color:var(--emerald);font-weight:800;">反光 ${s2rP.glint_false_positive}/${s2rP.glint}</span></div>
+        <div class="s2r-cta">查看 2,910 真图核验 ↗</div>
+      </button>
+    </div>
+  `;
+
+  document.querySelectorAll('.sc-chip').forEach(btn => {
+    btn.onclick = () => selectScenario(Number(btn.dataset.idx));
+  });
+  document.getElementById('btnOpenSim2Real').onclick = openSim2RealModal;
+}
+
+function selectScenario(idx) {
+  curIdx = idx;
+  curFrame = 0;
+  const slider = document.getElementById('frameSlider');
+  slider.max = Math.max(0, DATA.scenarios[curIdx].frames.length - 1);
+  slider.value = 0;
+  renderAll();
+}
+
+function renderStage() {
+  const s = DATA.scenarios[curIdx];
+  const f = s.frames[curFrame];
+  const tel = s.telemetry || {};
+  const gt = s.gt_event || {};
+  const m = SC_META[s.seq_id] || { name: s.seq_id, studio: 'A' };
+  const studioLbl = m.studio === 'A' ? '片场 A · 220kV' : m.studio === 'B' ? '片场 B · 500kV' : '片场 C · GIS';
+  document.getElementById('stageSceneLabel').textContent = `${studioLbl} · ${m.name}`;
+
+  const stage = document.getElementById('canvasStage');
+  const occPct = gt && gt.mean_occlusion_ratio ? Math.round(gt.mean_occlusion_ratio * 100) : 0;
+  const r2Val = tel.modulation_r2 != null ? Number(tel.modulation_r2).toFixed(2) : null;
+  const distM = tel.est_depth_m != null ? `${tel.est_depth_m}m` : null;
+
+  const chips = [];
+  if (r2Val !== null) {
+    const rCls = Number(r2Val) >= 0.7 ? 'em' : Number(r2Val) >= 0.35 ? 'warn' : 'vio';
+    chips.push(`<span class="hud-chip ${rCls}">100Hz 调制 ${r2Val}</span>`);
+  } else {
+    chips.push(`<span class="hud-chip em">反光已抑制</span>`);
+  }
+  if (occPct > 0) chips.push(`<span class="hud-chip vio">遮挡 ${occPct}%</span>`);
+  else chips.push(`<span class="hud-chip">${s.is_night ? '夜间高杆灯' : `烈日 ${s.ambient_klux}kLux`}</span>`);
+  if (distM) chips.push(`<span class="hud-chip">距 ${distM}</span>`);
+
+  if (curView === 'compare') {
+    const bCnt = (s.method_stats.Rodrigues2025_2DBoxNearest || {}).counts || {};
+    const pCnt = (s.method_stats.PhysAttrib || {}).counts || {};
+    stage.className = 'canvas-frame split-mode';
+    stage.innerHTML = `
+      <div class="split-pane">
+        <img src="${resolveImg(f.base)}" alt="Baseline 2D" />
+        <div class="split-lbl bad">传统 2D 框 · 误报 ${(bCnt.unmatched_alarms || 0) + (bCnt.glint_false_positive || 0)}</div>
+      </div>
+      <div class="split-pane">
+        <img src="${resolveImg(f.phys)}" alt="PhysAttrib v3" />
+        <div class="split-lbl good">PhysAttrib v3 · 误报 ${(pCnt.unmatched_alarms || 0) + (pCnt.glint_false_positive || 0)}</div>
+      </div>
+    `;
+  } else {
+    stage.className = 'canvas-frame';
+    const viewTitles = {
+      phys: '双光融合 · PhysAttrib v3',
+      base: '自然光 RGB · 传统 2D 框',
+      uv: `紫外 UV · 240–380nm (SNR ${s.snr_db}dB)`,
+      depth: '部件深度掩码 · 3D 视差依据',
+      gt: '物理真值 · 绿=放电 · 红=反光'
+    };
+    const imgKey = f[curView] ? curView : 'phys';
+    const legendHtml = curView === 'phys'
+      ? `<div class="canvas-hud-bl">
+          <span><i class="leg-dot" style="background:#10d998;"></i>确认电晕</span>
+          <span><i class="leg-dot" style="background:#f59e0b;"></i>× 剔除反光</span>
+          <span><i class="leg-dot" style="background:#ff4d67;"></i>污闪高危</span>
+          <span><i class="leg-dot" style="background:#38bdf8;"></i>○ 置信拒识</span>
+         </div>`
+      : '';
+    stage.innerHTML = `
+      <img src="${resolveImg(f[imgKey])}" alt="${curView}" />
+      <div class="canvas-hud-tl">${viewTitles[curView] || ''}</div>
+      <div class="canvas-hud-tr">${chips.join('')}</div>
+      ${legendHtml}
+    `;
   }
 
-  const agg = DATA.summary_methods || {};
+  document.getElementById('frameBadge').textContent = `F${String(curFrame + 1).padStart(2, '0')} / ${s.frames.length}`;
+}
+
+function renderDiagnosisKpis() {
+  const s = DATA.scenarios[curIdx];
+  const r = s.diagnosis_report || {};
+  const tel = s.telemetry || {};
+  const mc = s.mode_classifier || {};
+  const gt = s.gt_event || {};
+
+  const rCode = r.risk_code || 'minor';
+  const rText = r.risk_level || '一般';
+  const health = Number(r.health_score ?? 80);
+  const hColor = health >= 80 ? '#10d998' : health >= 60 ? '#38bdf8' : health >= 35 ? '#f59e0b' : '#ff4d67';
+  const accentCls = rCode === 'critical' ? 'danger' : rCode === 'major' ? 'amber' : rCode === 'normal' ? '' : 'cyan';
+
+  document.getElementById('diagAccentBar').className = `mod-bar ${accentCls}`;
+  document.getElementById('diagSeqPill').textContent = `${s.seq_id} · ${s.fps || 30}fps`;
+
+  const circ = 2 * Math.PI * 24;
+  const dashOff = circ * (1 - Math.max(0, Math.min(100, health)) / 100);
+
+  const partLabel = fmtPart(tel.part_name);
+  const confPct = tel.confidence != null ? Math.round(tel.confidence * 100) : (tel.has_discharge ? 94 : 99);
+  const modeKey = mc.predicted_class || tel.discharge_mode || 'corona';
+  const trendKey = mc.predicted_trend || tel.trend_label || 'steady';
+  const modeInfo = MODE_ZH[modeKey] || { label: '局部放电', cls: 'cyan' };
+  const trendInfo = TREND_ZH[trendKey] || { label: '→ 稳态', cls: 'flat' };
+
+  const shortFault = (r.fault_type || '局部放电').replace(/（[^）]+）/g, '').slice(0, 12);
+
+  document.getElementById('diagKpiGrid').innerHTML = `
+    <div class="dk-tile">
+      <div class="dk-label">风险等级</div>
+      <div class="dk-risk-pill ${rCode}">${rText}告警</div>
+      <div class="dk-sub">${shortFault}</div>
+    </div>
+
+    <div class="dk-tile">
+      <div class="dk-label">设备健康度</div>
+      <div class="health-wrap">
+        <svg class="ring-svg" viewBox="0 0 60 60">
+          <circle class="ring-bg" cx="30" cy="30" r="24" />
+          <circle class="ring-fg" cx="30" cy="30" r="24"
+            stroke="${hColor}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${dashOff.toFixed(1)}" />
+        </svg>
+        <div class="health-meta">
+          <div class="health-big" style="color:${hColor}">${health}</div>
+          <div class="health-unit">/ 100 分</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dk-tile">
+      <div class="dk-label">3D 归因部件</div>
+      <div class="part-badge ${tel.part_name ? '' : 'none'}">${partLabel}</div>
+      <div class="conf-bar-row">
+        <div class="conf-track"><div class="conf-fill" style="width:${confPct}%"></div></div>
+        <span>${confPct}%</span>
+      </div>
+    </div>
+
+    <div class="dk-tile">
+      <div class="dk-label">放电分型与趋势</div>
+      <div class="mode-pills-row">
+        <span class="mini-pill ${modeInfo.cls}">${modeInfo.label}</span>
+        <span class="trend-chip ${trendInfo.cls}">${trendInfo.label}</span>
+      </div>
+      <div class="dk-sub">${tel.i_eq ? `I_eq ${Math.round(tel.i_eq).toLocaleString()} · L ${tel.major_axis_cm ?? '—'}cm` : '0 真放电 · 强反光已抑'}</div>
+    </div>
+  `;
+
+  // Robot Reposition Visual Banner
+  const repo = tel.reposition_plan;
+  const occPct = gt && gt.mean_occlusion_ratio ? Math.round(gt.mean_occlusion_ratio * 100) : 0;
+  const wrap = document.getElementById('repoBannerWrap');
+  if (repo && repo.needed) {
+    wrap.innerHTML = `
+      <div class="repo-strip needed">
+        <span>🤖 机器狗换位复拍</span>
+        <div class="repo-nums">
+          <span class="repo-tag">${repo.direction_zh || '侧移'} +${repo.lateral_shift_m}m</span>
+          <span class="repo-tag">仰角 ${repo.tilt_delta_deg >= 0 ? '+' : ''}${repo.tilt_delta_deg}°</span>
+        </div>
+      </div>`;
+  } else if (tel.conformal_abstain) {
+    wrap.innerHTML = `
+      <div class="repo-strip needed">
+        <span>🤖 遮挡 ${occPct}% · 共形安全拒识</span>
+        <div class="repo-nums">
+          <span class="repo-tag">侧移 +1.5m</span>
+          <span class="repo-tag">仰角 +10° 复拍</span>
+        </div>
+      </div>`;
+  } else {
+    wrap.innerHTML = `
+      <div class="repo-strip ok">
+        <span>✓ 视角置信充分 · 无需换位，已自动留证</span>
+      </div>`;
+  }
+}
+
+function renderAlgoCompare() {
+  const s = DATA.scenarios[curIdx];
+  const tel = s.telemetry || {};
+  const mc = s.mode_classifier || {};
+  const isArcScene = mc.predicted_class === 'surface_arc' || mc.predicted_class === 'flashover_risk';
+
+  const rows = [
+    { key: 'PhysAttrib', name: 'PhysAttrib v3', ours: true },
+    { key: 'Rodrigues2025_2DBoxNearest', name: 'Rodrigues 2D', ours: false },
+    { key: 'SingleFrameDirectOverlay', name: '单帧叠加', ours: false },
+    { key: 'OtsuMultiFrameAvg', name: '多帧 Otsu', ours: false }
+  ];
+
+  const statsList = rows.map(row => {
+    const m = (s.method_stats && s.method_stats[row.key]) || {};
+    const c = m.counts || {};
+    const totalFP = (c.glint_false_positive || 0) + (c.unmatched_alarms || 0);
+    return { ...row, c, totalFP };
+  });
+
+  const maxFP = Math.max(10, ...statsList.map(x => x.totalFP));
+
+  document.getElementById('algoCompareList').innerHTML = statsList.map(item => {
+    const c = item.c;
+    let lampCls = 'lamp-pass', lampTxt = '✓ 准确';
+
+    if (item.ours) {
+      if (tel.conformal_abstain) {
+        lampCls = 'lamp-abs'; lampTxt = '◎ 安全拒识';
+      } else if (c.true === 0) {
+        lampCls = item.totalFP === 0 ? 'lamp-pass' : 'lamp-warn';
+        lampTxt = item.totalFP === 0 ? '✓ 零误报' : '⚠ 少量残余';
+      } else if (c.correct_part > 0) {
+        lampCls = 'lamp-pass'; lampTxt = '✓ 归因准确';
+      } else if (isArcScene && tel.has_discharge) {
+        lampCls = 'lamp-pass'; lampTxt = '✓ 宽弧锁定';
+      } else {
+        lampCls = 'lamp-warn'; lampTxt = '◎ 复核';
+      }
+    } else {
+      if (c.true === 0) {
+        lampCls = item.totalFP > 0 ? 'lamp-fail' : 'lamp-pass';
+        lampTxt = item.totalFP > 0 ? '✗ 误报反光' : '✓ 无误报';
+      } else if ((c.true_detected || 0) === 0) {
+        lampCls = 'lamp-fail'; lampTxt = '✗ 漏检';
+      } else if ((c.correct_part || 0) === 0) {
+        lampCls = 'lamp-fail'; lampTxt = '✗ 误指零件';
+      } else if (item.totalFP > 10 || (c.glint_false_positive || 0) > 0) {
+        lampCls = 'lamp-warn'; lampTxt = '⚠ 误报反光';
+      } else {
+        lampCls = 'lamp-pass'; lampTxt = '✓ 准确';
+      }
+    }
+
+    const barPct = item.totalFP === 0
+      ? 4
+      : Math.max(12, Math.min(100, Math.round((Math.log10(1 + item.totalFP) / Math.log10(1 + maxFP)) * 100)));
+    const barCls = item.totalFP === 0 ? 'zero' : item.totalFP <= 8 ? 'low' : item.totalFP <= 80 ? 'mid' : 'high';
+    const statColor = item.totalFP === 0 ? 'var(--emerald)' : item.totalFP <= 8 ? 'var(--cyan)' : '#ff8597';
+    const glintSub = (c.glint || 0) > 0 ? `反光误报 ${c.glint_false_positive || 0}/${c.glint}` : `无反光 · 杂波 ${c.unmatched_alarms || 0}`;
+
+    return `
+      <div class="algo-row ${item.ours ? 'ours' : ''}">
+        <div class="algo-name">${item.name}</div>
+        <span class="verdict-lamp ${lampCls}">${lampTxt}</span>
+        <div class="bar-cell">
+          <div class="bar-track"><div class="bar-fill ${barCls}" style="width:${barPct}%"></div></div>
+          <div class="bar-sub">${glintSub}</div>
+        </div>
+        <div class="algo-stat" style="color:${statColor}">${item.totalFP.toLocaleString()} 误</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderDeepSeekBrief() {
+  const s = DATA.scenarios[curIdx];
+  const r = s.diagnosis_report || {};
+  const tel = s.telemetry || {};
+  const repo = tel.reposition_plan;
+
+  const line1 = r.summary_one_liner || `${r.risk_level || '正常'} · ${r.fault_type || '双光监测正常'}`;
+  const line2 = (r.maintenance_actions && r.maintenance_actions[0]) || '保持例行紫外双光巡检';
+  const line3 = repo && repo.needed
+    ? `右移 +${repo.lateral_shift_m}m · 仰角 ${repo.tilt_delta_deg >= 0 ? '+' : ''}${repo.tilt_delta_deg}° 绕障复拍`
+    : tel.conformal_abstain
+      ? `共形拒识 · 侧移 +1.5m 抬角复拍排除遮挡`
+      : `视角置信充分 · 已自动双光留证归档`;
+
+  document.getElementById('briefLines').innerHTML = `
+    <div class="brief-line"><span class="bl-tag">结论</span><span class="bl-text" title="${line1}">${line1}</span></div>
+    <div class="brief-line act"><span class="bl-tag">动作</span><span class="bl-text" title="${line2}">${line2}</span></div>
+    <div class="brief-line bot"><span class="bl-tag">复拍</span><span class="bl-text" title="${line3}">${line3}</span></div>
+  `;
+}
+
+function renderGlobalKpis() {
   const u28 = DATA.ultra_28 || {};
   const u28Agg = u28.aggregate || {};
   const u28Base = u28Agg.Rodrigues2025_2DBoxNearest || {};
   const u28Phys = u28Agg.PhysAttrib || {};
-  const baseUnmatched = u28Base.counts ? u28Base.counts.unmatched_alarms : 115323;
-  const physUnmatched = u28Phys.counts ? u28Phys.counts.unmatched_alarms : 24;
-  const dropPct = baseUnmatched > 0 ? ((1 - physUnmatched / baseUnmatched) * 100).toFixed(2) : '99.98';
-  const fprPhysDay = (u28.daylight_glint_fpr && u28.daylight_glint_fpr.PhysAttrib != null)
-    ? (u28.daylight_glint_fpr.PhysAttrib * 100).toFixed(1)
-    : (((u28Phys.glint_fpr ?? 0.009) * 100).toFixed(1));
-  const fprBaseDay = (u28.daylight_glint_fpr && u28.daylight_glint_fpr.Rodrigues2025_2DBoxNearest != null)
-    ? (u28.daylight_glint_fpr.Rodrigues2025_2DBoxNearest * 100).toFixed(1)
-    : '21.1';
+  const fprPhys = ((u28.daylight_glint_fpr && u28.daylight_glint_fpr.PhysAttrib != null ? u28.daylight_glint_fpr.PhysAttrib : 0.009) * 100).toFixed(1);
+  const fprBase = ((u28.daylight_glint_fpr && u28.daylight_glint_fpr.Rodrigues2025_2DBoxNearest != null ? u28.daylight_glint_fpr.Rodrigues2025_2DBoxNearest : 0.211) * 100).toFixed(1);
+  const baseUnm = (u28Base.counts && u28Base.counts.unmatched_alarms) || 115323;
+  const physUnm = (u28Phys.counts && u28Phys.counts.unmatched_alarms) || 24;
+  const dropPct = ((1 - physUnm / Math.max(1, baseUnm)) * 100).toFixed(2);
+  const s2rP = (DATA.sim2real && DATA.sim2real.aggregate_all && DATA.sim2real.aggregate_all.PhysAttrib && DATA.sim2real.aggregate_all.PhysAttrib.counts) || { correct_part: 30, true: 30, glint_false_positive: 0, glint: 15 };
+  const confCov = DATA.conformal && DATA.conformal.event_coverage_including_misses != null
+    ? (DATA.conformal.event_coverage_including_misses * 100).toFixed(1) : '95.2';
 
-  const confObj = DATA.conformal || null;
-  const s2rAll = (DATA.sim2real && DATA.sim2real.aggregate_all) ? DATA.sim2real.aggregate_all : {};
-  const s2rPhys = s2rAll.PhysAttrib && s2rAll.PhysAttrib.counts ? s2rAll.PhysAttrib.counts : { correct_part: 30, true: 30, glint_false_positive: 0, glint: 15 };
-  const s2rBase = s2rAll.Rodrigues2025_2DBoxNearest && s2rAll.Rodrigues2025_2DBoxNearest.counts ? s2rAll.Rodrigues2025_2DBoxNearest.counts : { correct_part: 10, true: 30, glint_false_positive: 15, glint: 15 };
-  const dmSum = DATA.discharge_modes_summary || null;
-
-  const confCov = confObj && confObj.event_coverage_including_misses != null
-    ? `${(confObj.event_coverage_including_misses * 100).toFixed(1)}%` : '100.0%';
-  const confAlarmRec = confObj && confObj.aggregate && confObj.aggregate.PhysAttrib && confObj.aggregate.PhysAttrib.accepted_recall != null
-    ? `${(confObj.aggregate.PhysAttrib.accepted_recall * 100).toFixed(1)}%` : '—';
-  const confFpr = confObj && confObj.daylight_glint_fpr != null
-    ? `${(confObj.daylight_glint_fpr * 100).toFixed(1)}%` : '0.0%';
-
-  const kpis = [
-    {
-      label: '28 序列白天真实反光 FPR（严格无夜间垫水）',
-      val: `${fprPhysDay}%`,
-      sub: `传统 2D 框法：${fprBaseDay}% · 未匹配误报 ${baseUnmatched.toLocaleString()} → ${physUnmatched} (↓${dropPct}%)`,
-      cls: 'uv'
-    },
-    {
-      label: '28 序列部件归因 / Hero 1080p 归因',
-      val: `${((u28Phys.part_accuracy ?? 0.81) * 100).toFixed(1)}% / ${(((agg.PhysAttrib || {}).part_accuracy ?? 1.0) * 100).toFixed(0)}%`,
-      sub: `28 序列告警召回 ${((u28Phys.accepted_recall ?? 0.81) * 100).toFixed(1)}% · 可观测部分遮挡(30–80%) 3/3 = 100%`,
-      cls: 'good'
-    },
-    {
-      label: '真机 220kV (UVInsDet) 半实物归因',
-      val: `${s2rPhys.correct_part}/${s2rPhys.true} (${(s2rPhys.correct_part / Math.max(1, s2rPhys.true) * 100).toFixed(0)}%)`,
-      sub: `太阳反光误报 ${s2rPhys.glint_false_positive}/${s2rPhys.glint} · 传统 2D 框法 ${s2rBase.correct_part}/${s2rBase.true} (反光 ${s2rBase.glint_false_positive}/${s2rBase.glint})`,
-      cls: 'good'
-    },
-    {
-      label: dmSum && dmSum.mode_accuracy != null ? 'Mondrian 共形覆盖 / 放电分型准确率' : 'Mondrian 分层 Split Conformal 覆盖率',
-      val: dmSum && dmSum.mode_accuracy != null ? `${confCov} / ${(dmSum.mode_accuracy * 100).toFixed(0)}%` : confCov,
-      sub: confObj ? `独立校准 ${confObj.n_cal_sequences || 24} 序列 · 测试告警召回 ${confAlarmRec} · 白天反光 FPR ${confFpr}` : `独立校准 · α=0.10 · 跨距离 I_eq 极差 0.8%`,
-      cls: 'cyan'
-    }
+  const items = [
+    { val: `${fprPhys}%`, color: 'var(--violet)', lbl: '白天反光误报率', sub: `2D 框法 ${fprBase}%` },
+    { val: `↓${dropPct}%`, color: 'var(--emerald)', lbl: '杂波误报削减', sub: `${baseUnm.toLocaleString()} → ${physUnm}` },
+    { val: `${s2rP.correct_part}/${s2rP.true}`, color: 'var(--emerald)', lbl: '真机 220kV 归因', sub: `反光误报 ${s2rP.glint_false_positive}/${s2rP.glint}` },
+    { val: `${confCov}%`, color: 'var(--cyan)', lbl: '共形风险覆盖率', sub: '跨距 I_eq 极差 0.8%' }
   ];
-  document.getElementById('kpiGrid').innerHTML = kpis.map(k => `
-    <div class="kpi-card">
-      <div class="kpi-label">${k.label}</div>
-      <div class="kpi-val ${k.cls}">${k.val}</div>
-      <div class="kpi-sub">${k.sub}</div>
+
+  document.getElementById('globalKpiStrip').innerHTML = items.map(it => `
+    <div class="g-kpi">
+      <div>
+        <div class="g-kpi-lbl">${it.lbl}</div>
+        <div class="g-kpi-sub">${it.sub}</div>
+      </div>
+      <div class="g-kpi-val" style="color:${it.color}">${it.val}</div>
     </div>
   `).join('');
+}
 
-  function modeBadgeText(s) {
-    const mc = s.mode_classifier;
-    const cls = (mc && mc.predicted_class) || (s.telemetry && s.telemetry.discharge_mode);
-    const map = { solar_glint: '反光零误报', corona: '局部电晕', surface_arc: '沿面爬电电弧', flashover_risk: '污闪高危恶化' };
-    return map[cls] || '双光物理检验';
-  }
-
-  function renderScenarioBar() {
-    const heroCards = [], modeCards = [], studioCards = [];
-    DATA.scenarios.forEach((s, i) => {
-      const isMode = s.group_tag === 'discharge_mode';
-      const isStudio = s.group_tag === 'cross_station';
-      const html = `
-        <button class="sc-btn ${isMode ? 'mode-card' : ''} ${isStudio ? 'studio-card' : ''} ${i === curIdx ? 'active' : ''}" data-idx="${i}">
-          <div class="sc-id">${s.seq_id} · ${s.is_night ? '夜间高杆灯' : `${s.ambient_klux} kLux 烈日`} · ${modeBadgeText(s)}</div>
-          <div class="sc-title">${s.title}</div>
-          <div class="sc-tags">SNR ${s.snr_db}dB | ${s.fps || 30}fps ${s.gt_event ? (s.gt_event.arc_lengths_m ? `| 弧长 ${(s.gt_event.arc_lengths_m[0] * 100).toFixed(0)}→${(s.gt_event.arc_lengths_m[s.gt_event.arc_lengths_m.length - 1] * 100).toFixed(0)}cm` : `| 遮挡 ${(s.gt_event.mean_occlusion_ratio * 100).toFixed(0)}%`) : '| 0真放电负样本'}</div>
-        </button>
-      `;
-      if (isMode) modeCards.push(html);
-      else if (isStudio) studioCards.push(html);
-      else heroCards.push(html);
-    });
-    document.getElementById('scenarioBarHero').innerHTML = heroCards.join('');
-    document.getElementById('modeBarWrap').innerHTML = modeCards.length
-      ? `<div class="sc-group-label">二、放电分型与污闪劣化趋势预判场景（沿面爬电 · 污闪恶化 · 自行熄灭对照 · 夜间危急）</div><div class="scenario-bar">${modeCards.join('')}</div>`
-      : '';
-    document.getElementById('studioBarWrap').innerHTML = studioCards.length
-      ? `<div class="sc-group-label">三、跨变电站 3D 异构片场零样本泛化场景（片场 B · 500 kV 密集双母线开关场 / 片场 C · 紧凑型 GIS 套管与电缆终端区）</div><div class="scenario-bar">${studioCards.join('')}</div>`
-      : '';
-    document.querySelectorAll('.sc-btn').forEach(btn => {
-      btn.onclick = () => {
-        curIdx = Number(btn.dataset.idx);
-        curFrame = 0;
-        const slider = document.getElementById('frameSlider');
-        slider.max = Math.max(0, DATA.scenarios[curIdx].frames.length - 1);
-        slider.value = 0;
-        renderAll();
-      };
-    });
-  }
-
-  function renderViewports() {
-    const s = DATA.scenarios[curIdx];
-    const f = s.frames[curFrame];
-    const wrap = document.getElementById('viewportWrap');
-    const bCnt = (s.method_stats.Rodrigues2025_2DBoxNearest || {}).counts || {};
-    const pCnt = (s.method_stats.PhysAttrib || {}).counts || {};
-
-    if (curView === 'compare') {
-      wrap.className = 'compare-grid';
-      const mcCls = s.mode_classifier && s.mode_classifier.predicted_class;
-      const isArcScene = mcCls === 'surface_arc' || mcCls === 'flashover_risk';
-      const isAbsScene = s.telemetry && s.telemetry.conformal_abstain;
-      const physBadgeTxt = isArcScene
-        ? `未匹配误报: ${pCnt.unmatched_alarms ?? 0} | 宽光斑电弧归因: ${(s.telemetry && s.telemetry.part_name) || '已锁定'}`
-        : isAbsScene
-          ? `未匹配误报: ${pCnt.unmatched_alarms ?? 0} | 共形安全拒识（触发复拍）`
-          : `未匹配误报: ${pCnt.unmatched_alarms ?? 0} | 归因正确: ${pCnt.correct_part ?? 0}/${pCnt.true ?? 0}`;
-      wrap.innerHTML = `
-        <div class="viewport">
-          <img src="${resolveDemoImg(f.base)}" alt="Baseline 2D" />
-          <div class="vp-tag bad">传统 2D 框最近距离法 (Rodrigues 2025)</div>
-          <div class="vp-stat">未匹配误报: ${bCnt.unmatched_alarms ?? 0} | 归因正确: ${bCnt.correct_part ?? 0}/${bCnt.true ?? 0}</div>
-        </div>
-        <div class="viewport">
-          <img src="${resolveDemoImg(f.phys)}" alt="PhysAttrib v3" />
-          <div class="vp-tag good">PhysAttrib v3（3D视差+100Hz调制+辐射反演+抑反）</div>
-          <div class="vp-stat">${physBadgeTxt}</div>
-        </div>
-      `;
-    } else {
-      wrap.className = 'compare-grid single';
-      const mapTitle = {
-        uv: `240–380 nm 宽带固态 CMOS 模拟观测（SNR = ${s.snr_db} dB，30 fps 真 100Hz 交流调制）`,
-        depth: '3D 场景精确相对深度场（暖色=前景遮挡部件，冷色=后景主机设备）',
-        gt: 'Blender Cycles 光追物理真值（绿色 = 3D 真电晕/沿面电弧 | 红色 = 白天太阳镜面反光）'
-      };
-      wrap.innerHTML = `
-        <div class="viewport">
-          <img src="${resolveDemoImg(f[curView])}" alt="${curView}" />
-          <div class="vp-tag good">${mapTitle[curView]}</div>
-        </div>
-      `;
-    }
-    document.getElementById('frameReadout').textContent = `Frame ${curFrame + 1} / ${s.frames.length} (${s.fps || 30} fps)`;
-  }
-
-  function renderTelemetry() {
-    const s = DATA.scenarios[curIdx];
-    const gt = s.gt_event;
-    const tel = s.telemetry || {};
-    const mc = s.mode_classifier || null;
-    const zEst = tel.est_depth_m ?? (gt ? gt.target_depth_m : 8.0);
-    const parallaxPx = zEst > 0 ? (s.fx * s.baseline_m / zEst).toFixed(1) : '18.5';
-    document.getElementById('stageTitle').textContent = s.title;
-
-    const radLine = tel.has_discharge && tel.i_eq != null
-      ? `Z=${zEst}m, g=${s.gain ?? 1.0} → A_phys=${tel.area_phys_cm2 ?? '—'} cm², L=${tel.major_axis_cm ?? '—'} cm, I_eq=${tel.i_eq} (${tel.severity_tier || '电晕'})`
-      : `无真实放电候选（全部反光已由 100Hz 调制与 RGB 镜面判据剔除）`;
-
-    const modeLine = mc
-      ? `分型=${mc.predicted_class} | 演化趋势=${mc.predicted_trend || mc.trend_label || 'steady'} | 预警=${mc.warning_level || '正常'}`
-      : `物理态=${tel.discharge_mode || 'corona'} | 风险分层=${tel.conformal_group || 'clear'} | 100Hz R²=${tel.modulation_r2 ?? '—'}`;
-
-    document.getElementById('mathTelemetry').innerHTML = `
-      <div class="formula-box">
-        <strong>① 双光深度动态视差与 3D 遮挡可见性归因</strong>
-        <div class="formula-code">Δu(Z) = f·B/Z ≈ ${parallaxPx} px | 宿主=${tel.part_name || '无放电'} | 风险分层=${tel.conformal_group || 'clear'}</div>
-      </div>
-      <div class="formula-box rad">
-        <strong>② 跨距离-增益物理辐射强度反演（Dai 2024 平方反比 + 大气衰减）</strong>
-        <div class="formula-code">${radLine}</div>
-      </div>
-      <div class="formula-box">
-        <strong>③ 100Hz @ ${s.fps || 30}fps 工频调制 + 刚体锁定 + RGB 镜面抑反</strong>
-        <div class="formula-code">R²=${tel.modulation_r2 ?? '0.00'} | r_lock=${tel.lock_residual_px ?? '—'} px | 2·logΛ=${tel.glrt_2log_lr ?? '—'}</div>
-      </div>
-      <div class="formula-box mode">
-        <strong>④ 放电物理分型（反光/电晕/电弧/污闪）与劣化趋势预判</strong>
-        <div class="formula-code">${modeLine}</div>
-      </div>
-    `;
-
-    const order = [
-      ['Rodrigues2025_2DBoxNearest', 'Rodrigues2025 (2D框)'],
-      ['SingleFrameDirectOverlay', '单帧无视差叠加'],
-      ['OtsuMultiFrameAvg', '多帧平均 Otsu'],
-      ['PhysAttrib', 'PhysAttrib v3 (我们)']
-    ];
-    document.getElementById('seqTableBody').innerHTML = order.map(([k, label]) => {
-      const m = s.method_stats[k] || {};
-      const c = m.counts || {};
-      const isOurs = k === 'PhysAttrib';
-      return `
-        <tr style="${isOurs ? 'background:rgba(16,217,152,0.08);font-weight:700;' : ''}">
-          <td>${label}</td>
-          <td class="num">${c.true_detected ?? 0}/${c.true ?? 0}</td>
-          <td class="num" style="color:${(c.glint_false_positive || 0) > 0 ? '#ffb020' : '#10d998'}">${c.glint_false_positive ?? 0}/${c.glint ?? 0}</td>
-          <td class="num" style="color:${(c.unmatched_alarms || 0) > 50 ? '#ff4f64' : '#eaf3f2'}">${c.unmatched_alarms ?? 0}</td>
-          <td class="num">${m.inference_ms ?? '-'}</td>
-        </tr>
-      `;
-    }).join('');
-
-    const cands = s.top_phys_candidates || [];
-    document.getElementById('candTableBody').innerHTML = cands.length ? cands.map(ev => {
-      let badge = `<span class="status-chip chip-ok">确认放电</span>`;
-      if (!ev.is_true_discharge) badge = `<span class="status-chip chip-rej">反光剔除</span>`;
-      else if (ev.abstain) badge = `<span class="status-chip chip-abs">共形拒识</span>`;
-      else if (mc && mc.predicted_class === 'flashover_risk') badge = `<span class="status-chip chip-crit">污闪高危</span>`;
-      return `
-        <tr>
-          <td>${badge}</td>
-          <td>${ev.part_name}</td>
-          <td class="num">${ev.I_eq == null ? '—' : ev.I_eq.toFixed(0)}</td>
-          <td class="num">${ev.modulation_r2 == null ? '—' : ev.modulation_r2.toFixed(2)}</td>
-          <td class="num">${ev.lock_residual_px == null ? '—' : ev.lock_residual_px.toFixed(2)}</td>
-          <td class="num">${(ev.confidence * 100).toFixed(1)}%</td>
-        </tr>
-      `;
-    }).join('') : `<tr><td colspan="6" style="color:var(--muted);text-align:center">当前场景无高置信候选告警（纯净零误报）</td></tr>`;
-  }
-
-  function buildMarkdownReport(s) {
-    const r = s.diagnosis_report || {};
-    const tel = s.telemetry || {};
-    const meta = r.generator_meta || {};
-    const evLines = (r.physical_evidence || []).map((x, i) => `${i + 1}. ${x}`).join('\n');
-    const actLines = (r.maintenance_actions || []).map((x, i) => `${i + 1}. ${x}`).join('\n');
-    return `# 变电站紫外双光智能巡检诊断建议单 (${s.seq_id})
+// =========================================================================
+// 4. Report Drawer & Exports (On-Demand Detail)
+// =========================================================================
+function buildMarkdownReport(s) {
+  const r = s.diagnosis_report || {};
+  const tel = s.telemetry || {};
+  const evLines = (r.physical_evidence || []).map((x, i) => `${i + 1}. ${x}`).join('\n');
+  const actLines = (r.maintenance_actions || []).map((x, i) => `${i + 1}. ${x}`).join('\n');
+  return `# 变电站紫外双光智能巡检诊断建议单 (${s.seq_id})
 
 - **巡检场景**：${s.title}
 - **故障分型**：${r.fault_type || '—'}
-- **风险定级**：${r.risk_level || '—'}（设备健康度评分：${r.health_score ?? '—'} / 100）
-- **集控播报摘要**：${r.summary_one_liner || '—'}
-- **分析引擎**：PhysAttrib v3 + ${meta.provider || 'DeepSeek-V4.1-Flash (Non-Thinking)'}
+- **风险定级**：${r.risk_level || '—'}（设备健康度：${r.health_score ?? '—'} / 100）
+- **核心结论**：${r.summary_one_liner || '—'}
 
-## 一、核心物理遥测参数（零真值盲推理实测）
-- 归属设备部件：${tel.part_name || '无真放电（反光已剔除）'}
-- 测距与物理尺度：Z = ${tel.est_depth_m ?? '—'} m | A_phys = ${tel.area_phys_cm2 ?? '—'} cm² | L_phys = ${tel.major_axis_cm ?? '—'} cm
-- 跨距离等效辐射强度：I_eq = ${tel.i_eq ?? '—'}（严重度：${tel.severity_tier || '—'}）
-- 时空物理检验：100 Hz 调制 R² = ${tel.modulation_r2 ?? '—'} | 刚体锁定残差 r_lock = ${tel.lock_residual_px ?? '—'} px | 共形风险分层 = ${tel.conformal_group || '—'}
-- 放电模式与趋势：${tel.discharge_mode || '—'} / ${tel.trend_label || '—'}
+## 一、核心物理遥测
+- 归属部件：${tel.part_name || '无真放电'}
+- 测距与尺度：Z = ${tel.est_depth_m ?? '—'} m | A_phys = ${tel.area_phys_cm2 ?? '—'} cm² | L_phys = ${tel.major_axis_cm ?? '—'} cm
+- 等效辐射强度：I_eq = ${tel.i_eq ?? '—'} | 100Hz R² = ${tel.modulation_r2 ?? '—'} | r_lock = ${tel.lock_residual_px ?? '—'} px
 
-## 二、有据可查的物理诊断判据
+## 二、物理诊断判据
 ${evLines || '—'}
 
-## 三、劣化趋势与污闪风险预判
+## 三、劣化趋势预判
 ${r.trend_assessment || '—'}
 
-## 四、国网运检处置建议
+## 四、运检处置建议
 ${actLines || '—'}
 
-## 五、机器狗自主换位复拍指令
+## 五、机器狗复拍指令
 ${r.robot_reposition_cmd || '—'}
 `;
-  }
+}
 
-  function triggerDownload(filename, content, mime) {
-    const blob = new Blob([content], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
+function triggerDownload(filename, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
-  function renderDiagnosis() {
-    const s = DATA.scenarios[curIdx];
-    const r = s.diagnosis_report || {};
-    const tel = s.telemetry || {};
-    const repo = tel.reposition_plan || null;
-    const gmeta = r.generator_meta || {};
-    const rCode = r.risk_code || 'minor';
-    const health = r.health_score ?? 80;
-    const hColor = health >= 80 ? 'var(--emerald)' : health >= 60 ? 'var(--cyan)' : health >= 40 ? 'var(--amber)' : 'var(--danger)';
+function exportCurrentMd() {
+  const s = DATA.scenarios[curIdx];
+  triggerDownload(`SubstationUV_Report_${s.seq_id}.md`, buildMarkdownReport(s), 'text/markdown;charset=utf-8');
+}
+function exportCurrentJson() {
+  const s = DATA.scenarios[curIdx];
+  const bundle = {
+    seq_id: s.seq_id, title: s.title, telemetry: s.telemetry,
+    mode_classifier: s.mode_classifier, diagnosis_report: s.diagnosis_report, method_stats: s.method_stats
+  };
+  triggerDownload(`SubstationUV_Evidence_${s.seq_id}.json`, JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
+}
 
-    document.getElementById('diagnosisPanel').innerHTML = `
-      <div class="diag-header">
-        <div>
-          <div class="card-title" style="font-size:15.5px;">云边 AI 智能诊断与运维处置建议单（自动留证 · 故障分型 · 风险定级 · 自主复拍闭环）</div>
-          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">
-            诊断引擎：${gmeta.provider || 'DeepSeek-V4.1-Flash (Non-Thinking)'} · 模型 ${gmeta.model || 'deepseek-flash'} · 思考模式关闭 · ${gmeta.cached ? '本地缓存零复扣费' : '静态缓存归档'}
-          </div>
-        </div>
-        <div class="diag-actions">
-          <button class="export-btn md" id="btnExportMd">一键导出 Markdown 检修报告</button>
-          <button class="export-btn" id="btnExportJson">导出 JSON 遥测留证单</button>
-        </div>
+function openReportDrawer() {
+  const s = DATA.scenarios[curIdx];
+  const r = s.diagnosis_report || {};
+  const tel = s.telemetry || {};
+  const gt = s.gt_event || {};
+  const zEst = tel.est_depth_m ?? (gt ? gt.target_depth_m : 8.0);
+  const parallaxPx = zEst > 0 ? (s.fx * s.baseline_m / zEst).toFixed(1) : '18.5';
+  const cands = s.top_phys_candidates || [];
+
+  document.getElementById('drawerTitle').textContent = `完整诊断单 · ${s.seq_id}`;
+  document.getElementById('drawerBody').innerHTML = `
+    <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:12px 14px;">
+      <div style="font-size:14px;font-weight:800;margin-bottom:4px;">${s.title}</div>
+      <div style="font-size:12.5px;color:#cde4e8;">${r.summary_one_liner || ''}</div>
+    </div>
+
+    <div>
+      <div class="d-sec-title">① 核心物理遥测与数学判据</div>
+      <div class="d-code-grid">
+        <div class="d-code-card"><label>3D 深度动态视差 Δu(Z)=f·B/Z</label><code>${parallaxPx} px (Z=${zEst}m)</code></div>
+        <div class="d-code-card"><label>辐射强度反演 I_eq & 物理尺度</label><code>I_eq=${tel.i_eq ?? '—'} · L=${tel.major_axis_cm ?? '—'}cm</code></div>
+        <div class="d-code-card"><label>100Hz 工频调制 & 刚体锁定</label><code>R²=${tel.modulation_r2 ?? '0.00'} · r_lock=${tel.lock_residual_px ?? '—'}px</code></div>
+        <div class="d-code-card"><label>GLRT 检验 & 共形风险分层</label><code>2logΛ=${tel.glrt_2log_lr ?? '—'} · ${tel.conformal_group || 'clear'}</code></div>
       </div>
+    </div>
 
-      <div class="diag-grid">
-        <div>
-          <div class="diag-hero-row">
-            <div>
-              <div style="display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:5px;">
-                <span class="risk-badge risk-${rCode}">风险等级：${r.risk_level || '一般'}</span>
-                <strong style="font-size:15px;">${r.fault_type || '局部放电异常'}</strong>
-              </div>
-              <div style="font-size:12.5px;color:#cde4e6;">${r.summary_one_liner || ''}</div>
-            </div>
-            <div class="health-box">
-              <div class="health-num" style="color:${hColor}">${health}</div>
-              <div class="health-lbl">设备健康度 / 100</div>
-            </div>
-          </div>
+    <div>
+      <div class="d-sec-title">② DeepSeek 物理诊断依据（有据可查）</div>
+      <ul class="d-list">${(r.physical_evidence || ['无异常放电，全部太阳反光已抑制']).map(x => `<li>${x}</li>`).join('')}</ul>
+    </div>
 
-          <div class="diag-sec-title">一、物理诊断依据（严格锚定 PhysAttrib v3 实测遥测值）</div>
-          <ul class="diag-list">${(r.physical_evidence || []).map(x => `<li>${x}</li>`).join('')}</ul>
-
-          <div class="diag-sec-title">二、时序演化与污闪劣化趋势预判</div>
-          <div class="trend-box">${r.trend_assessment || '—'}</div>
-        </div>
-
-        <div>
-          <div class="diag-sec-title" style="margin-top:0;">三、国网变电运检处置建议</div>
-          <ul class="diag-list actions">${(r.maintenance_actions || []).map(x => `<li>${x}</li>`).join('')}</ul>
-
-          <div class="diag-sec-title">四、四足机器狗自主换位复拍闭环指令</div>
-          <div class="repo-box">
-            <div style="font-weight:700;color:${repo && repo.needed ? 'var(--cyan)' : 'var(--emerald)'};margin-bottom:4px;">
-              ${repo && repo.needed ? '⚡ 检测到前景遮挡几何风险 — 已解算自主换位复拍位姿' : '✓ 当前视角置信充分 — 已完成双光自动留证归档'}
-            </div>
-            <div>${r.robot_reposition_cmd || '—'}</div>
-            ${repo && repo.needed ? `
-              <div class="repo-metrics">
-                <span>侧移方向：${repo.direction_zh || repo.direction}</span>
-                <span>水平偏置 Δx：${repo.lateral_shift_m} m</span>
-                <span>云台俯仰 Δθ：${repo.tilt_delta_deg >= 0 ? '+' : ''}${repo.tilt_delta_deg}°</span>
-                <span>前景/目标深：${repo.front_depth_m}m / ${repo.target_depth_m}m</span>
-              </div>
-            ` : ''}
-          </div>
-        </div>
+    <div>
+      <div class="d-sec-title">③ 污闪劣化趋势预判</div>
+      <div style="font-size:12.5px;background:var(--violet-bg);border:1px solid rgba(192,132,252,0.34);border-radius:8px;padding:10px 12px;color:#efe2ff;">
+        ${r.trend_assessment || '当前稳态监测，无劣化趋势。'}
       </div>
-    `;
+    </div>
 
-    document.getElementById('btnExportMd').onclick = () => {
-      triggerDownload(`SubstationUV_Report_${s.seq_id}.md`, buildMarkdownReport(s), 'text/markdown;charset=utf-8');
-    };
-    document.getElementById('btnExportJson').onclick = () => {
-      const bundle = {
-        seq_id: s.seq_id, title: s.title, telemetry: s.telemetry,
-        mode_classifier: s.mode_classifier, diagnosis_report: s.diagnosis_report, method_stats: s.method_stats
-      };
-      triggerDownload(`SubstationUV_Evidence_${s.seq_id}.json`, JSON.stringify(bundle, null, 2), 'application/json;charset=utf-8');
-    };
-  }
+    <div>
+      <div class="d-sec-title">④ 国网变电运检处置建议</div>
+      <ul class="d-list act">${(r.maintenance_actions || ['维持例行巡检']).map(x => `<li>${x}</li>`).join('')}</ul>
+    </div>
 
-  function renderSim2Real() {
-    const s2r = DATA.sim2real;
-    const cl = (s2r && (s2r.geometry || s2r.clutter)) || {};
-    const aggAll = (s2r && s2r.aggregate_all) || {};
-    const dsLabel = {
-      uvinsdet: 'UVInsDet 220kV 机器狗实拍',
-      substation_15_seg: '变电站 15 类全部件分割',
-      power_equip_hf: '高压变电站设备实拍'
-    };
-    const polyFallback = {
-      uvinsdet: { touch: 0.196, prox: 0.293 },
-      substation_15_seg: { touch: 0.840, prox: 0.862 },
-      power_equip_hf: { touch: 0.905, prox: 0.956 }
-    };
-    const clutterRows = Object.entries(cl).map(([name, d]) => {
-      const rate = d.images_with_overlap_fraction_among_multi_part ?? d.multi_part_overlap_image_rate;
-      const fb = polyFallback[name] || {};
-      const touch = d.images_with_polygon_touch_fraction_among_multi_part ?? d.polygon_touch_rate ?? fb.touch;
-      const prox = d.images_with_polygon_proximity_15px_fraction_among_multi_part ?? d.polygon_proximity_15px_rate ?? fb.prox;
-      return `
-        <tr>
-          <td>${dsLabel[name] || name}</td>
-          <td class="num">${(d.images ?? 0).toLocaleString()}</td>
-          <td class="num" style="color:var(--amber);font-weight:700">${rate != null ? (rate * 100).toFixed(1) + '%' : '-'}</td>
-          <td class="num" style="color:var(--cyan);font-weight:700">${touch != null ? (touch * 100).toFixed(1) + '%' : '-'}</td>
-          <td class="num" style="color:var(--violet);font-weight:700">${prox != null ? (prox * 100).toFixed(1) + '%' : '-'}</td>
-        </tr>`;
-    }).join('');
-
-    const s2rRows = [
-      ['Rodrigues2025_2DBoxNearest', 'Rodrigues2025 (2D框)'],
-      ['SingleFrameDirectOverlay', '单帧直接叠加'],
-      ['PhysAttrib', 'PhysAttrib v3 (我们)']
-    ].map(([k, lbl]) => {
-      const m = aggAll[k] || {};
-      const c = m.counts || {};
-      const isOurs = k === 'PhysAttrib';
-      return `
-        <tr style="${isOurs ? 'background:rgba(16,217,152,0.08);font-weight:700;' : ''}">
-          <td>${lbl}</td>
-          <td class="num">${c.correct_part ?? 0}/${c.true ?? 0}</td>
-          <td class="num" style="color:${(c.glint_false_positive || 0) > 0 ? '#ff7a8a' : '#10d998'}">${c.glint_false_positive ?? 0}/${c.glint ?? 0}</td>
-          <td class="num">${m.mean_inference_ms != null ? m.mean_inference_ms.toFixed(0) : '-'}</td>
-        </tr>`;
-    }).join('');
-
-    let thirdRows = '';
-    if (confObj && confObj.strata) {
-      const calSt = confObj.cal_strata || {};
-      for (const g of ['clear', 'occluded_risk']) {
-        const st = confObj.strata[g] || {};
-        const cs = calSt[g] || {};
-        thirdRows += `
-          <tr>
-            <td>Mondrian · ${g}</td>
-            <td class="num">${cs.n ?? '—'}</td>
-            <td class="num">${cs.quantile != null ? cs.quantile.toFixed(3) : '—'}</td>
-            <td class="num" style="color:var(--emerald);font-weight:700">${st.event_coverage_including_misses != null ? (st.event_coverage_including_misses * 100).toFixed(1) + '%' : '—'}</td>
-            <td class="num">${st.alarm_recall != null ? (st.alarm_recall * 100).toFixed(1) + '%' : '—'}</td>
-          </tr>`;
-      }
-    }
-    if (dmSum) {
-      thirdRows += `
-        <tr style="background:rgba(200,100,255,0.09);font-weight:700;">
-          <td colspan="2">模块③ 四态分型 (${dmSum.n_sequences || 36} 序列)</td>
-          <td class="num">准确率 ${dmSum.mode_accuracy != null ? (dmSum.mode_accuracy * 100).toFixed(1) + '%' : '—'}</td>
-          <td class="num">趋势 ${dmSum.trend_accuracy != null ? (dmSum.trend_accuracy * 100).toFixed(1) + '%' : '—'}</td>
-          <td class="num">污闪召回 ${dmSum.flashover_recall != null ? (dmSum.flashover_recall * 100).toFixed(0) + '%' : '—'}</td>
-        </tr>`;
-    }
-
-    const cs = DATA.cross_station || null;
-    let crossCardHtml = '';
-    if (cs && cs.stations) {
-      const stLabels = {
-        studio_a_220kv: '片场 A · 220 kV 常规主变站',
-        studio_b_500kv: '片场 B · 500 kV 密集开关场',
-        studio_c_gis: '片场 C · 紧凑型 GIS 套管区'
-      };
-      const stRows = Object.entries(cs.stations).map(([k, v]) => {
-        const phys = (v.aggregate && v.aggregate.PhysAttrib) || v.phys || v;
-        const dm = v.discharge_modes || {};
-        const nSeq = v.evaluated_sequences ?? v.n_sequences ?? '—';
-        const pAcc = phys.part_accuracy != null ? (phys.part_accuracy * 100).toFixed(1) + '%' : '—';
-        const fpr = (v.daylight_glint_fpr && v.daylight_glint_fpr.PhysAttrib != null)
-          ? (v.daylight_glint_fpr.PhysAttrib * 100).toFixed(1) + '%'
-          : (phys.glint_fpr != null ? (phys.glint_fpr * 100).toFixed(1) + '%' : '—');
-        const mAcc = dm.mode_accuracy != null ? (dm.mode_accuracy * 100).toFixed(1) + '%' : '—';
-        const tAcc = dm.trend_accuracy != null ? (dm.trend_accuracy * 100).toFixed(1) + '%' : '—';
-        return `
-          <tr>
-            <td>${stLabels[k] || k}</td>
-            <td class="num">${nSeq}</td>
-            <td class="num" style="color:var(--emerald);font-weight:700">${pAcc}</td>
-            <td class="num" style="color:var(--cyan);font-weight:700">${fpr}</td>
-            <td class="num">${mAcc} / ${tAcc}</td>
-          </tr>`;
-      }).join('');
-      crossCardHtml = `
-        <div class="card">
-          <div class="card-head"><div class="card-title">跨变电站 3D 异构片场零样本泛化对比（片场 A / B / C）</div></div>
-          <table>
-            <thead><tr><th>变电站 3D 片场</th><th class="num">序列</th><th class="num">部件归因</th><th class="num">白天反光FPR</th><th class="num">四态 / 趋势</th></tr></thead>
-            <tbody>${stRows}</tbody>
-          </table>
-        </div>`;
-    }
-
-    document.getElementById('sim2realSection').innerHTML = `
-      <div class="card">
-        <div class="card-head"><div class="card-title">真实变电站多部件重叠与 15px 视差串扰（2,910 张实拍）</div></div>
-        <table>
-          <thead><tr><th>公开数据集</th><th class="num">图数</th><th class="num">2D框重叠</th><th class="num">精确多边形贴边</th><th class="num">≤15px串扰</th></tr></thead>
-          <tbody>${clutterRows}</tbody>
-        </table>
+    <div>
+      <div class="d-sec-title">⑤ 机器狗自主复拍指令</div>
+      <div style="font-size:12.5px;background:var(--cyan-bg);border:1px solid rgba(56,189,248,0.36);border-radius:8px;padding:10px 12px;color:#dff6ff;">
+        ${r.robot_reposition_cmd || '当前视角置信充分，自动留证归档。'}
       </div>
-      <div class="card">
-        <div class="card-head"><div class="card-title">220kV 实拍（UVInsDet 30 留出图）半实物注入</div></div>
-        <table>
-          <thead><tr><th>算法路线</th><th class="num">归因正确</th><th class="num">反光误报</th><th class="num">ms</th></tr></thead>
+    </div>
+
+    <div>
+      <div class="d-sec-title">⑥ 候选光斑物理判决明细</div>
+      <table class="d-table">
+        <thead><tr><th>判决</th><th>归属零件</th><th class="num">I_eq</th><th class="num">R²</th><th class="num">置信度</th></tr></thead>
+        <tbody>
+          ${cands.length ? cands.map(ev => `
+            <tr>
+              <td><span class="mini-pill ${!ev.is_true_discharge ? 'amber' : ev.abstain ? 'cyan' : 'emerald'}">${!ev.is_true_discharge ? '反光剔除' : ev.abstain ? '共形拒识' : '确认放电'}</span></td>
+              <td>${fmtPart(ev.part_name)}</td>
+              <td class="num">${ev.I_eq == null ? '—' : Math.round(ev.I_eq)}</td>
+              <td class="num">${ev.modulation_r2 == null ? '—' : ev.modulation_r2.toFixed(2)}</td>
+              <td class="num">${(ev.confidence * 100).toFixed(1)}%</td>
+            </tr>
+          `).join('') : `<tr><td colspan="5" style="color:var(--muted);text-align:center;">纯净零误报（无候选告警）</td></tr>`}
+        </tbody>
+      </table>
+    </div>
+  `;
+  document.getElementById('reportDrawer').classList.add('open');
+}
+
+function openSim2RealModal() {
+  const s2r = DATA.sim2real || {};
+  const cl = s2r.geometry || s2r.clutter || {};
+  const aggAll = s2r.aggregate_all || {};
+  const cs = DATA.cross_station && DATA.cross_station.stations ? DATA.cross_station.stations : {};
+  const dsLbl = { uvinsdet: 'UVInsDet 220kV 实拍', substation_15_seg: '变电站 15 类分割', power_equip_hf: '高压设备实拍' };
+  const stLbl = { studio_a_220kv: '片场 A · 220kV', studio_b_500kv: '片场 B · 500kV', studio_c_gis: '片场 C · GIS' };
+
+  const clRows = Object.entries(cl).map(([k, d]) => `
+    <tr>
+      <td>${dsLbl[k] || k}</td>
+      <td class="num">${(d.images || 0).toLocaleString()}</td>
+      <td class="num" style="color:var(--amber);font-weight:700">${((d.images_with_overlap_fraction_among_multi_part || 0) * 100).toFixed(1)}%</td>
+      <td class="num" style="color:var(--cyan);font-weight:700">${((d.images_with_polygon_proximity_15px_fraction_among_multi_part || 0) * 100).toFixed(1)}%</td>
+    </tr>`).join('');
+
+  const s2rRows = [
+    ['PhysAttrib', 'PhysAttrib v3 (我们)', true],
+    ['Rodrigues2025_2DBoxNearest', 'Rodrigues 2D 框', false],
+    ['SingleFrameDirectOverlay', '单帧直接叠加', false]
+  ].map(([k, lbl, ours]) => {
+    const c = (aggAll[k] && aggAll[k].counts) || {};
+    return `
+      <tr style="${ours ? 'background:rgba(16,217,152,0.10);font-weight:800;' : ''}">
+        <td>${lbl}</td>
+        <td class="num" style="color:${ours ? 'var(--emerald)' : 'inherit'}">${c.correct_part ?? 0}/${c.true ?? 0}</td>
+        <td class="num" style="color:${(c.glint_false_positive || 0) > 0 ? '#ff8597' : 'var(--emerald)'}">${c.glint_false_positive ?? 0}/${c.glint ?? 0}</td>
+      </tr>`;
+  }).join('');
+
+  const csRows = Object.entries(cs).map(([k, v]) => {
+    const p = (v.aggregate && v.aggregate.PhysAttrib) || {};
+    const fpr = v.daylight_glint_fpr && v.daylight_glint_fpr.PhysAttrib != null ? (v.daylight_glint_fpr.PhysAttrib * 100).toFixed(1) + '%' : '—';
+    return `
+      <tr>
+        <td>${stLbl[k] || k}</td>
+        <td class="num">${v.evaluated_sequences ?? '—'}</td>
+        <td class="num" style="color:var(--emerald);font-weight:700">${p.part_accuracy != null ? (p.part_accuracy * 100).toFixed(1) + '%' : '—'}</td>
+        <td class="num" style="color:var(--cyan);font-weight:700">${fpr}</td>
+      </tr>`;
+  }).join('');
+
+  document.getElementById('sim2realModalBody').innerHTML = `
+    <div class="modal-grid-2">
+      <div class="module-box">
+        <div class="mod-head"><div class="mod-title"><span class="mod-bar emerald"></span>220kV 真机半实物 (UVInsDet 30 留出图)</div></div>
+        <table class="d-table">
+          <thead><tr><th>算法</th><th class="num">归因正确</th><th class="num">反光误报</th></tr></thead>
           <tbody>${s2rRows}</tbody>
         </table>
       </div>
-      <div class="card">
-        <div class="card-head"><div class="card-title">Mondrian 共形分层覆盖 & 放电分型验证</div></div>
-        <table>
-          <thead><tr><th>风险分层 / 模块</th><th class="num">校准n</th><th class="num">分位q̂</th><th class="num">覆盖率</th><th class="num">告警召回</th></tr></thead>
-          <tbody>${thirdRows || '<tr><td colspan="5" style="color:var(--muted)">待校准集同步后展示</td></tr>'}</tbody>
+      <div class="module-box">
+        <div class="mod-head"><div class="mod-title"><span class="mod-bar amber"></span>真实公开数据集重叠核验 (2,910 张)</div></div>
+        <table class="d-table">
+          <thead><tr><th>公开数据集</th><th class="num">图数</th><th class="num">2D框重叠</th><th class="num">≤15px串扰</th></tr></thead>
+          <tbody>${clRows}</tbody>
         </table>
       </div>
-      ${crossCardHtml}
-    `;
-  }
+      <div class="module-box" style="grid-column:1 / -1;">
+        <div class="mod-head"><div class="mod-title"><span class="mod-bar cyan"></span>跨变电站 3D 异构片场零样本泛化</div></div>
+        <table class="d-table">
+          <thead><tr><th>变电站 3D 片场</th><th class="num">评测序列</th><th class="num">部件归因</th><th class="num">白天反光 FPR</th></tr></thead>
+          <tbody>${csRows}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+  document.getElementById('sim2realModal').classList.add('open');
+}
 
-  function renderAll() {
-    const slider = document.getElementById('frameSlider');
-    slider.max = Math.max(0, DATA.scenarios[curIdx].frames.length - 1);
-    renderScenarioBar();
-    renderViewports();
-    renderTelemetry();
-    renderDiagnosis();
-  }
+function renderAll() {
+  renderScenarioGroups();
+  renderStage();
+  renderDiagnosisKpis();
+  renderAlgoCompare();
+  renderDeepSeekBrief();
+}
 
-  document.getElementById('viewTabs').querySelectorAll('.tab-btn').forEach(btn => {
-    btn.onclick = () => {
-      document.getElementById('viewTabs').querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      curView = btn.dataset.view;
-      renderViewports();
-    };
+function syncViewButtons() {
+  document.querySelectorAll('#viewPills .v-pill').forEach(b => b.classList.toggle('active', b.dataset.view === curView));
+  document.getElementById('btnSplitToggle').classList.toggle('active', curView === 'compare');
+  document.getElementById('btnGtPeek').classList.toggle('active', curView === 'gt');
+}
+
+function initDemoTab() {
+  if (!DATA) return;
+  renderGlobalKpis();
+  renderAll();
+
+  document.querySelectorAll('#viewPills .v-pill').forEach(btn => {
+    btn.onclick = () => { curView = btn.dataset.view; syncViewButtons(); renderStage(); };
   });
-
-  document.getElementById('btnJumpCurrentStudio3D').onclick = async () => {
-    const targetStudio = inferStudioKeyForScenario(DATA.scenarios[curIdx]);
+  document.getElementById('btnSplitToggle').onclick = () => {
+    curView = curView === 'compare' ? 'phys' : 'compare';
+    syncViewButtons(); renderStage();
+  };
+  document.getElementById('btnGtPeek').onclick = () => {
+    curView = curView === 'gt' ? 'phys' : 'gt';
+    syncViewButtons(); renderStage();
+  };
+  document.getElementById('btnJump3D').onclick = async () => {
+    const key = inferStudioKey(DATA.scenarios[curIdx]);
     await switchTab('3d', true);
-    selectStudio3D(targetStudio);
+    await selectStudio3D(key);
   };
 
   document.getElementById('frameSlider').oninput = (e) => {
     curFrame = Number(e.target.value);
-    renderViewports();
+    renderStage();
   };
-
   document.getElementById('playBtn').onclick = () => {
     demoPlaying = !demoPlaying;
-    document.getElementById('playBtn').textContent = demoPlaying ? '暂停回放' : '继续回放';
+    document.getElementById('playBtn').textContent = demoPlaying ? '⏸ 暂停' : '▶ 播放';
   };
 
-  renderAll();
-  renderSim2Real();
+  document.getElementById('btnOpenReport').onclick = openReportDrawer;
+  document.getElementById('btnExportMd').onclick = exportCurrentMd;
+  document.getElementById('btnExportJson').onclick = exportCurrentJson;
+  document.getElementById('drawerExportMd').onclick = exportCurrentMd;
+  document.getElementById('drawerExportJson').onclick = exportCurrentJson;
+  document.getElementById('drawerClose').onclick = () => document.getElementById('reportDrawer').classList.remove('open');
+  document.getElementById('reportDrawer').addEventListener('click', e => {
+    if (e.target.id === 'reportDrawer') e.target.classList.remove('open');
+  });
+
+  document.getElementById('sim2realClose').onclick = () => document.getElementById('sim2realModal').classList.remove('open');
+  document.getElementById('sim2realModal').addEventListener('click', e => {
+    if (e.target.id === 'sim2realModal') e.target.classList.remove('open');
+  });
+
   setInterval(() => {
     if (!demoPlaying || activeTab !== 'demo') return;
     const n = DATA.scenarios[curIdx].frames.length;
     curFrame = (curFrame + 1) % n;
     document.getElementById('frameSlider').value = curFrame;
-    renderViewports();
-  }, 300);
+    renderStage();
+  }, 320);
 }
 
 // =========================================================================
-// 3. TAB 2: Three.js 360° Interactive Substation Digital Twin
+// 5. TAB 2: Full-Width 3D Digital Twin
 // =========================================================================
-function updateStudioSidebar(meta) {
-  document.getElementById('hudStudioName').textContent = meta.shortName;
-  document.getElementById('sideTitle').textContent = meta.fullName;
-  document.getElementById('sideVoltage').textContent = meta.voltage;
-  document.getElementById('sideSummary').textContent = meta.summary;
-  document.getElementById('sideDischarge').textContent = meta.dischargeTag;
-  document.getElementById('sideEquipList').innerHTML = (meta.equipment || []).map(x => `<li>${x}</li>`).join('');
-
-  if (meta.triangles) {
-    document.getElementById('hudTris').textContent = `三角面数: ${meta.triangles.toLocaleString()} tris`;
-  } else if (meta.manifest && meta.manifest.triangles) {
-    document.getElementById('hudTris').textContent = `三角面数: ${meta.manifest.triangles.toLocaleString()} tris`;
-  }
-  if (meta.manifest && meta.manifest.glb_mb != null) {
-    document.getElementById('hudSize').textContent = `GLB: ${meta.manifest.glb_mb} MB`;
-  }
-}
+const STUDIO_SHORT_DISCHARGE = {
+  studio_A_220kv: '主变套管 · 局部电晕',
+  studio_B_500kv: '支柱绝缘子 · 沿面爬电',
+  studio_C_gis: 'GIS 套管 · 污闪电弧'
+};
 
 async function ensureViewer3D() {
   if (viewer3d) return viewer3d;
@@ -1331,118 +1818,112 @@ async function ensureViewer3D() {
 
   viewer3d = new Substation3DViewer(document.getElementById('threeMount'), {
     onLoadStart: (meta) => {
-      updateStudioSidebar(meta);
+      document.getElementById('hudStudioName').textContent = meta.shortName;
+      document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
       loaderOverlay.classList.remove('hidden');
-      loaderText.textContent = `正在加载 ${meta.shortName} (.glb)...`;
-      loaderBar.style.width = '12%';
+      loaderText.textContent = `加载 ${meta.shortName}...`;
+      loaderBar.style.width = '14%';
     },
     onLoadProgress: (pct) => {
-      loaderBar.style.width = `${Math.max(12, pct)}%`;
-      loaderText.textContent = `正在加载三维几何与 PBR 贴图 (${pct}%)...`;
+      loaderBar.style.width = `${Math.max(14, pct)}%`;
+      loaderText.textContent = `加载 3D 变电站模型 (${pct}%)`;
     },
     onLoadComplete: (meta) => {
-      updateStudioSidebar(meta);
+      document.getElementById('hudStudioName').textContent = meta.shortName;
+      document.getElementById('hudDischargeTag').textContent = STUDIO_SHORT_DISCHARGE[meta.key] || '';
       loaderBar.style.width = '100%';
-      setTimeout(() => loaderOverlay.classList.add('hidden'), 180);
-      setActiveCamBtn('patrol');
+      loaderOverlay.classList.add('hidden');
+      setActiveCamPill('patrol');
     },
     onLoadError: (err) => {
-      loaderText.textContent = `模型加载失败: ${err && err.message ? err.message : err}`;
+      loaderText.textContent = `加载失败: ${err && err.message ? err.message : err}`;
     },
     onFps: (fps) => {
-      document.getElementById('hudFps').textContent = `FPS: ${fps}`;
+      document.getElementById('hudFps').textContent = `${fps} FPS`;
     },
     onAutoRotateChange: (on) => {
       document.getElementById('btnAutoRotate').classList.toggle('active', on);
     }
   });
   await viewer3d.init();
+  window.__viewer3d = viewer3d;
   return viewer3d;
 }
 
-function setActiveCamBtn(preset) {
-  document.querySelectorAll('.cam-btn[data-preset]').forEach(b => {
-    b.classList.toggle('active', b.dataset.preset === preset);
-  });
+function setActiveCamPill(preset) {
+  document.querySelectorAll('.cam-pill').forEach(b => b.classList.toggle('active', b.dataset.preset === preset));
 }
 
 async function selectStudio3D(studioKey) {
-  document.querySelectorAll('.studio-btn').forEach(b => {
-    b.classList.toggle('active', b.dataset.studio === studioKey);
-  });
+  document.querySelectorAll('#studioBar3D .st-pill').forEach(b => b.classList.toggle('active', b.dataset.studio === studioKey));
   await ensureViewer3D();
   await viewer3d.loadStudio(studioKey);
 }
 
-document.querySelectorAll('.studio-btn').forEach(btn => {
+document.querySelectorAll('#studioBar3D .st-pill').forEach(btn => {
   btn.addEventListener('click', () => selectStudio3D(btn.dataset.studio));
 });
-
-document.querySelectorAll('.cam-btn[data-preset]').forEach(btn => {
+document.querySelectorAll('.cam-pill').forEach(btn => {
   btn.addEventListener('click', () => {
     if (!viewer3d) return;
-    setActiveCamBtn(btn.dataset.preset);
+    setActiveCamPill(btn.dataset.preset);
     viewer3d.setCameraPreset(btn.dataset.preset, false);
   });
 });
-
 document.getElementById('btnAutoRotate').addEventListener('click', () => {
-  if (!viewer3d) return;
-  viewer3d.toggleAutoRotate();
+  if (viewer3d) viewer3d.toggleAutoRotate();
 });
-
 document.getElementById('btnResetView').addEventListener('click', () => {
   if (!viewer3d) return;
-  setActiveCamBtn('patrol');
+  setActiveCamPill('patrol');
   viewer3d.setCameraPreset('patrol', false);
 });
-
 document.getElementById('btnLighting').addEventListener('click', (e) => {
   if (!viewer3d) return;
   const night = viewer3d.toggleLightingMode();
   e.currentTarget.classList.toggle('night-on', night);
-  e.currentTarget.textContent = night ? '☀️ 切换白天晴空' : '🌙 夜间高杆灯视角';
+  e.currentTarget.textContent = night ? '☀️ 白天晴空' : '🌙 夜间高杆灯';
 });
 
 // =========================================================================
-// 4. TAB 3: Scientific Verification & Tri-Spectrum Gallery + 1:1 Lightbox
+// 6. TAB 3: 2x3 Visual Gallery + Lightbox
 // =========================================================================
 const GALLERY_ITEMS = [
   {
     src: './gallery/board_three_substations.jpg',
-    tag: '跨站 3D 物理光追 · 72 组高清序列',
-    title: '三座完全异构的 3D 变电站片场全景对比（片场 A / B / C）',
-    desc: 'Colab GPU Cycles OptiX 渲染：左列片场 A（220 kV 常规主变站，白天/夜间）、中列片场 B（500 kV 密集双母线开关场 + 支柱爬电）、右列片场 C（紧凑型 GIS 强反光波纹墙 + 套管爬电恶化）。'
+    badge: '三座片场',
+    title: '三座异构 3D 变电站片场全景',
+    desc: '片场 A (220kV 主变) · 片场 B (500kV 开关场) · 片场 C (紧凑型 GIS 套管区)'
   },
   {
     src: './gallery/board_tri_spectrum_same_scene.jpg',
-    tag: '三光物理分工 · RGB / UV / IR',
-    title: '同一变电站场景下：自然光 vs 紫外 (240–380 nm) vs 红外 (8–14 μm) 成像对比',
-    desc: '上排揭示早期微弱冷电晕阶段仅紫外能提前数周捕获（自然光与红外均几乎不可见）；下排展示中后期沿面电弧爆发期紫外拉长、红外剧烈升温与可见光蓝白弧线的协同预警逻辑。'
+    badge: '三光对比',
+    title: '自然光 · 紫外 · 红外三光对比',
+    desc: '早期微弱冷电晕仅紫外可提前数周捕获，后期电弧三光协同预警'
   },
   {
     src: './gallery/board1_public_datasets_overlap.jpg',
-    tag: '真实世界痛点实证 · 2,910 张公开图',
-    title: '三套真实变电站公开数据集原图核验与 2D 框重叠歧义区',
-    desc: '实测 UVInsDet 220 kV 机器狗实拍（26.8% 重叠）、Substation 15 类密集实拍（87.3% 重叠）与 Power Equipment HF 高压实拍（95.9% 重叠），红色阴影直指传统 2D 框最近距离法必然误指的几何根因。'
+    badge: '公开数据集',
+    title: '2,910 张公开实拍 2D 框重叠核验',
+    desc: 'UVInsDet (26.8%) · Substation-15 (87.3%) · Power-Equip (95.9%) 多部件重叠实证'
   },
   {
     src: './gallery/board4_injection_zoom_closeup.jpg',
-    tag: '物理判据微距特写 · 100 Hz vs 0 Hz',
-    title: 'UVInsDet 真机 5× 局部放大：100 Hz 交流电晕脉动 vs 0 Hz 直流反光分离',
-    desc: '在真实 220 kV 绝缘子实拍底图上 5× 特写追踪 12 帧孔径均值：真电晕在 30 fps 下清晰呈现 3 帧周期（10 Hz 混叠，R² = 0.97），而强太阳镜面反光呈平直直流线（R² = 0.00）。'
+    badge: '5× 波形',
+    title: '真机 5×：100Hz 脉动 vs 直流反光',
+    desc: '真电晕呈现 30fps 下 3 帧交流脉动 (R²=0.97)，烈日反光呈平直直流线 (R²=0.00)'
   },
   {
     src: './gallery/board3_sim2real_injection_compare.jpg',
-    tag: '真机半实物闭环 · 30/30 vs 10/30',
-    title: 'UVInsDet 真实 220 kV 半实物双光注入全流程对比',
-    desc: '覆盖白天高光位反光、非高光任意位反光与夜间暗噪三类实拍场景：完整呈现原图掩码 → 分层深度 → 12 帧 UV 波形 → 传统 2D 框漏检误报 vs PhysAttrib v3 精准归因与零反光误报。'
+    badge: '半实物闭环',
+    title: '220kV 半实物双光注入对比',
+    desc: '白天强反光与夜间暗噪下 PhysAttrib v3 精准归因且反光零误报'
   },
   {
     src: './gallery/board2_sim2real_30_gallery.jpg',
-    tag: '零泄露留出集 · 15 白天 + 15 夜间',
-    title: 'UVInsDet 官方测试集严格去重抽样的 30 张真机 220 kV 实拍全览',
-    desc: '严格剔除 7 对近重复图与 30 张开发图后留出的 30 张独立真机实拍（15 张白天强背景 + 15 张夜间巡检），构成半实物验证 30/30 归因正确与 0/15 反光误报的透明底账。'
+    badge: '真机 30 图',
+    title: 'UVInsDet 30 张独立真机留出集',
+    desc: '15 白天 + 15 夜间严格去重留出集：30/30 归因正确、0/15 反光误报'
   }
 ];
 
@@ -1452,20 +1933,19 @@ let lbNative = false;
 function initGallery() {
   const grid = document.getElementById('galleryGrid');
   grid.innerHTML = GALLERY_ITEMS.map((item, idx) => `
-    <article class="gallery-card">
-      <div class="gallery-thumb" data-gidx="${idx}">
+    <article class="gal-card" data-gidx="${idx}">
+      <div class="gal-top-bar">
+        <span class="gal-badge">${item.badge}</span>
+        <span class="gal-zoom">🔍 1:1 放大</span>
+      </div>
+      <div class="gal-thumb">
         <img src="${item.src}" alt="${item.title}" loading="lazy" />
-        <span class="zoom-pill">🔍 点击 1:1 放大检验</span>
       </div>
-      <div class="gallery-body">
-        <div class="gallery-tag">${item.tag}</div>
-        <div class="gallery-title">${item.title}</div>
-        <div class="gallery-desc">${item.desc}</div>
-      </div>
+      <div class="gal-foot">${item.title}</div>
     </article>
   `).join('');
 
-  grid.querySelectorAll('.gallery-thumb').forEach(el => {
+  grid.querySelectorAll('.gal-card').forEach(el => {
     el.addEventListener('click', () => openLightbox(Number(el.dataset.gidx)));
   });
 
@@ -1474,14 +1954,8 @@ function initGallery() {
   document.getElementById('lbNext').onclick = () => openLightbox((lbIdx + 1) % GALLERY_ITEMS.length);
   document.getElementById('lbToggleZoom').onclick = toggleLbZoom;
   document.getElementById('lbImg').onclick = toggleLbZoom;
-  document.getElementById('lightbox').addEventListener('click', (e) => {
+  document.getElementById('lightbox').addEventListener('click', e => {
     if (e.target.id === 'lbStage') closeLightbox();
-  });
-  window.addEventListener('keydown', (e) => {
-    if (!document.getElementById('lightbox').classList.contains('open')) return;
-    if (e.key === 'Escape') closeLightbox();
-    else if (e.key === 'ArrowLeft') openLightbox((lbIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
-    else if (e.key === 'ArrowRight') openLightbox((lbIdx + 1) % GALLERY_ITEMS.length);
   });
 }
 
@@ -1495,23 +1969,59 @@ function openLightbox(idx) {
   applyLbZoom();
   document.getElementById('lightbox').classList.add('open');
 }
-
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-}
-
-function toggleLbZoom() {
-  lbNative = !lbNative;
-  applyLbZoom();
-}
-
+function closeLightbox() { document.getElementById('lightbox').classList.remove('open'); }
+function toggleLbZoom() { lbNative = !lbNative; applyLbZoom(); }
 function applyLbZoom() {
-  const stage = document.getElementById('lbStage');
+  document.getElementById('lbStage').classList.toggle('native-1to1', lbNative);
   const btn = document.getElementById('lbToggleZoom');
-  stage.classList.toggle('native-1to1', lbNative);
   btn.classList.toggle('active', lbNative);
-  btn.textContent = lbNative ? '📐 自适应屏幕' : '🔍 1:1 原始像素';
+  btn.textContent = lbNative ? '📐 适应屏幕' : '🔍 1:1 原图';
 }
+
+// =========================================================================
+// 7. Video Walkthrough Guide Modal + ESC Key Handler
+// =========================================================================
+const videoModal = document.getElementById('videoGuideModal');
+const videoEl = document.getElementById('walkthroughVideo');
+document.getElementById('btnOpenVideoGuide').onclick = () => {
+  videoModal.classList.add('open');
+  if (videoEl.readyState < 1) videoEl.load();
+  videoEl.currentTime = 0;
+  videoEl.play().catch(() => {});
+};
+function closeVideoModal() {
+  videoEl.pause();
+  videoModal.classList.remove('open');
+}
+document.getElementById('videoGuideClose').onclick = closeVideoModal;
+videoModal.addEventListener('click', e => { if (e.target.id === 'videoGuideModal') closeVideoModal(); });
+
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    closeLightbox();
+    closeVideoModal();
+    document.getElementById('reportDrawer').classList.remove('open');
+    document.getElementById('sim2realModal').classList.remove('open');
+  } else if (document.getElementById('lightbox').classList.contains('open')) {
+    if (e.key === 'ArrowLeft') openLightbox((lbIdx - 1 + GALLERY_ITEMS.length) % GALLERY_ITEMS.length);
+    else if (e.key === 'ArrowRight') openLightbox((lbIdx + 1) % GALLERY_ITEMS.length);
+  }
+});
+
+// Clean automation hook for visual verification / walkthrough recording
+window.__APP = {
+  switchTab,
+  selectScenario,
+  selectStudio3D,
+  setView: (v) => { curView = v; syncViewButtons(); renderStage(); },
+  setFrame: (f) => { curFrame = f; document.getElementById('frameSlider').value = f; renderStage(); },
+  setPlaying: (p) => { demoPlaying = p; document.getElementById('playBtn').textContent = p ? '⏸ 暂停' : '▶ 播放'; },
+  openReportDrawer,
+  closeReportDrawer: () => document.getElementById('reportDrawer').classList.remove('open'),
+  openLightbox,
+  closeLightbox,
+  openSim2RealModal
+};
 
 // Boot
 initDemoTab();
