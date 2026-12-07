@@ -1,0 +1,110 @@
+{
+  "studio_A_220kv": {
+    "studio_key": "studio_A_220kv",
+    "seq_id": "seq_0001",
+    "blend_file": "studio_A_220kv.blend",
+    "blend_mb": 24.57,
+    "glb_file": "studio_A_220kv.glb",
+    "glb_mb": 5.26,
+    "mesh_objects": 24,
+    "triangles": 158466,
+    "patrol_cam_three": {
+      "pos": [
+        -0.26,
+        1.55,
+        1.45
+      ],
+      "target": [
+        0.08,
+        3.18,
+        -8.5
+      ]
+    },
+    "sun_elevation_deg": 38.0,
+    "sun_rotation_deg": 205.0,
+    "discharge_events": [
+      {
+        "type": "occluded_weak_corona",
+        "target_class": "bushing",
+        "three_pos": [
+          0.1,
+          4.77,
+          -8.75
+        ]
+      }
+    ],
+    "parts_count": 9
+  },
+  "studio_B_500kv": {
+    "studio_key": "studio_B_500kv",
+    "seq_id": "seq_0104",
+    "blend_file": "studio_B_500kv.blend",
+    "blend_mb": 23.64,
+    "glb_file": "studio_B_500kv.glb",
+    "glb_mb": 4.19,
+    "mesh_objects": 30,
+    "triangles": 80450,
+    "patrol_cam_three": {
+      "pos": [
+        0.35,
+        1.65,
+        1.45
+      ],
+      "target": [
+        0.0,
+        3.65,
+        -6.2
+      ]
+    },
+    "sun_elevation_deg": 32.0,
+    "sun_rotation_deg": 170.0,
+    "discharge_events": [
+      {
+        "type": "flashover_escalation",
+        "target_class": "post_insulator",
+        "three_pos": [
+          0.0,
+          3.603,
+          -5.23
+        ]
+      }
+    ],
+    "parts_count": 10
+  },
+  "studio_C_gis": {
+    "studio_key": "studio_C_gis",
+    "seq_id": "seq_0205",
+    "blend_file": "studio_C_gis.blend",
+    "blend_mb": 23.44,
+    "glb_file": "studio_C_gis.glb",
+    "glb_mb": 2.36,
+    "mesh_objects": 20,
+    "triangles": 48370,
+    "patrol_cam_three": {
+      "pos": [
+        0.35,
+        1.55,
+        0.35
+      ],
+      "target": [
+        0.0,
+        3.65,
+        -8.75
+      ]
+    },
+    "sun_elevation_deg": 28.0,
+    "sun_rotation_deg": 175.0,
+    "discharge_events": [
+      {
+        "type": "flashover_escalation",
+        "target_class": "gis_bushing",
+        "three_pos": [
+          0.0,
+          3.925,
+          -8.63
+        ]
+      }
+    ],
+    "parts_count": 9
+  }
+}
